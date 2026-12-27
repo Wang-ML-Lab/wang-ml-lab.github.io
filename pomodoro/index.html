@@ -1,0 +1,1854 @@
+<!doctype html><html lang=en><meta charset=utf-8><meta name=viewport content="width=device-width, initial-scale=1,viewport-fit=cover"><meta name="theme-color" id="phaseColor" content="#F6EBD8"><meta name="yike-version" content="v21"><title>一刻番茄</title><link rel=manifest href=app.webmanifest><link rel=apple-touch-icon href=icon.png><link rel=icon href=tomato.svg>
+<style>
+*{box-sizing:border-box}body{margin:auto;padding:calc(18px + env(safe-area-inset-top)) 16px 45px;max-width:950px;background:#f7f7ef;color:#193f36;font:15px -apple-system,BlinkMacSystemFont,"PingFang SC",sans-serif}header,.row,nav{display:flex;align-items:center;justify-content:space-between;gap:8px}header{margin:0 2px 18px;font-size:21px;font-weight:750}img{vertical-align:middle;width:36px}button,input,select{color:inherit;font:inherit;border:0;border-radius:15px;padding:12px;background:#eff3ed;min-width:0;cursor:pointer}button:active{transform:scale(.97)}header button{background:white;font-size:14px}section,dialog{background:white;border:1px solid #eceee5;border-radius:26px;padding:22px;box-shadow:0 6px 24px #244e3310}main{display:grid;gap:16px;grid-template-columns:1fr 1fr}section:first-child{text-align:center}nav{background:#f3f5f1;padding:4px;border-radius:18px}nav button{flex:1;background:none;padding:9px 0;font-size:14px}.on{background:#205746;color:white}#statusText,small,.endpoint{color:#63796f;font-size:13px}
+#ring{display:block;appearance:none;-webkit-appearance:none;padding:0;background:transparent;border-radius:50%;touch-action:manipulation;line-height:0;--accent:#f45c45;--light:#ffb19b;width:min(100%,clamp(284px,45vh,344px));margin:18px auto 10px}
+#ring.rest{--accent:#32866f;--light:#91cbb7}
+#ring:focus-visible{outline:3px solid #287960;outline-offset:2px}
+#ring:active #face{opacity:.82}
+#face{pointer-events:none;display:block;width:100%;height:auto}
+#readout{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;margin:0 auto 15px;max-width:352px;gap:6px}
+#clock{font:600 clamp(31px,8.5vw,40px)/1.15 -apple-system,BlinkMacSystemFont,Arial,sans-serif;letter-spacing:-1px;font-variant-numeric:tabular-nums}
+#statusText{display:block;margin-top:3px}
+.endpoint b{display:block;font-size:17px;color:#193f36;margin-top:4px;font-variant-numeric:tabular-nums}
+.endpoint span:before{content:"";background:var(--pin,#fa664e);display:inline-block;width:8px;height:8px;vertical-align:1px;margin-right:5px;border-radius:50%}
+.endpoint:last-child span:before{border-radius:2px;background:#193f36}
+#readout.idle .endpoint{visibility:hidden}
+#readout.rest{--pin:#32866f}
+#dialMarks{font:600 16px -apple-system,BlinkMacSystemFont,Arial,sans-serif;fill:#23483e}
+#dialMarks .minor{font-size:13px;fill:#557269}
+#task{font-weight:bold;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;background:#f6f6f0;margin-bottom:16px}.primary{flex:1;background:#f95c46;color:white;font-weight:bold;padding:15px}#reset{font-size:23px;padding:9px 15px}h2{font-size:18px;margin:0}#date{width:100%;text-align:center;font-size:16px;background:transparent;padding:10px 0}.metrics{background:#eaf4eb;padding:18px;border-radius:18px;margin:16px 0;display:flex}.metrics div{flex:1}.metrics b{font: bold 32px Arial;margin-right:6px}.metrics small{display:block;margin-bottom:6px}.item{margin:14px 0;overflow-wrap:anywhere}.bar{height:6px;background:#eee;border-radius:5px;margin-top:8px}.bar div{height:100%;background:#f97a59;border-radius:5px}.item span:last-child{flex-shrink:0}#log button{padding:6px 10px}dialog{width:min(92%,410px);color:inherit}dialog::backdrop{background:#132e2866}dialog input,dialog select,dialog .primary{width:100%;margin:7px 0;font-size:16px}label{display:block;margin-top:13px}#choices{display:flex;gap:7px;flex-wrap:wrap;margin:15px 0;max-height:26vh;overflow:auto}#choices button{overflow-wrap:anywhere}p{line-height:1.7;color:#60786d}#summary:empty{display:none}hr{border:0;border-top:1px solid #eee;margin:18px 0}button:disabled{opacity:.7}
+@media(max-width:700px){main{grid-template-columns:1fr}section{padding:16px}#ring{margin:12px auto 6px;position:relative;left:50%;transform:translateX(-50%);margin-inline:0;width:min(calc(100% + 20px),368px);width:min(calc(100% + 20px),368px,max(178px,calc(100svh - 317px - env(safe-area-inset-top) - env(safe-area-inset-bottom))))}
+#readout{margin-bottom:12px}#task{margin-bottom:12px}header{margin-bottom:12px}.metrics{margin:10px 0;padding:13px 18px}}
+
+nav{display:grid;grid-template-columns: .88fr 1.08fr 1.36fr 1fr 1fr;gap:1px}
+nav button{white-space:nowrap;min-height:39px;font-size:clamp(12px,3.5vw,14px)}
+#seriesNote{margin:0 auto 13px;color:#516f64;font-size:13px;line-height:1.5}
+#seriesNote:empty{display:none}
+#seriesNote strong{color:#bb432d}
+#reset.running{font-size:15px;padding:15px 20px;font-weight:600}
+@media(max-width:350px){section{padding:12px}body{padding-left:10px;padding-right:10px}}
+
+header>span{margin-right:auto;white-space:nowrap}
+header button{font-size:13px;padding:0 11px;height:40px;white-space:nowrap}
+#wakeButton{display:flex;gap:5px;align-items:center}
+#wakeButton.lit{background:#e2efe4;color:#205746}
+#wakeButton.lit svg{color:#297c57}
+@media(max-width:390px){header{font-size:18px;gap:5px}header img{width:29px}header button{padding:0 8px}}
+@media(max-width:349px){header{font-size:16px}header button{font-size:12px;padding:0 6px}#wakeButton svg{display:none}}
+[hidden]{display:none!important}
+main{align-items:start}section{min-width:0}
+#scopes{display:flex;gap:3px;background:#f3f5f1;padding:4px;border-radius:16px;margin:13px 0 9px}
+#scopes button{flex:1;padding:9px 0;font-size:14px}
+#scopes button:not(.on){background:transparent}
+#periodPicker{position:relative;flex:1;margin:0;text-align:center;padding:11px 0;cursor:pointer;font-size:14px}
+#periodPicker:focus-within{outline:2px solid #56846e;border-radius:10px}
+#periodPicker b:after{content:' ▾';color:#708c7b}
+#periodPicker #date{position:absolute;inset:0;height:100%;padding:0;opacity:0}
+#date::-webkit-calendar-picker-indicator{position:absolute;inset:0;width:100%;height:100%;cursor:pointer}
+#switchDate{gap:4px}#switchDate button{padding:7px 10px;border-radius:11px;font-size:19px}
+#switchDate #nowDate{font-size:13px;padding:9px}
+#customDates label{margin:4px 0;min-width:0;flex:1;font-size:13px;color:#597468}
+#customDates input{display:block;appearance:none;-webkit-appearance:none;width:100%;margin-top:5px;color:#183d34;font-size:16px;padding:8px 4px;min-height:38px;border-radius:10px}
+.shortcuts button{flex:1;font-size:13px;padding:8px 0;background:transparent;color:#276349}
+#rangeError{color:#b73f2e;font-size:14px}
+#reports h3,.trendTitle{font-size:15px;margin:18px 0 10px}
+#log details{border-bottom:1px solid #edf1eb}
+#log summary{cursor:pointer;padding:13px 0;color:#285745;font-size:14px}
+#log summary span{float:right;font-weight:600}
+#log .item{font-size:14px}
+#reports .metrics b{font-size:clamp(23px,6.9vw,30px);overflow-wrap:anywhere}
+#reports .metrics{gap:5px;font-size:13px}
+@media(max-width:380px){#periodPicker{font-size:12px}#switchDate button{padding:7px}#customDates input{font-size:14px}#dayStats{font-size:12px}}
+
+.breakdown{width:100%;table-layout:fixed;border-collapse:collapse;font-variant-numeric:tabular-nums;font-size:14px}
+.breakdown th,.breakdown td{text-align:right;padding:9px 4px;overflow-wrap:anywhere;border-bottom:1px solid #edf1eb}
+.breakdown th{font-size:13px;font-weight:500;color:#597468}
+.breakdown :is(th,td):first-child{text-align:left;width:42%;padding-left:0}
+.breakdown :is(th,td):nth-child(2){width:25%}
+.breakdown td:nth-child(2){font-size:17px;color:#bc402d;font-weight:700}
+.breakdown td:last-child{padding-right:0}
+.breakdown .bar{height:4px;margin-top:5px}
+#modeCounts{margin-top:15px}
+#modeCounts summary{cursor:pointer;font-size:15px;font-weight:600;padding:5px 0}
+#modeCounts small{display:block;line-height:1.55;margin-top:7px}
+#modeCounts td:nth-child(2){color:#205746}
+#reports .row h3{margin:0}
+#categoryTitle{margin:17px 0 4px}
+#showEmpty{margin:0;display:flex;align-items:center;font-size:12px;color:#597468;cursor:pointer}
+#showEmpty input{accent-color:#205746;width:16px;height:16px;margin:5px}
+#timeline{margin-top:18px}
+#timeline h3{margin:0;font-size:16px}
+#timeline .row small{font-size:12px}
+#timeline .scale{display:flex;justify-content:space-between;color:#657970;font-size:11px;font-variant-numeric:tabular-nums;margin:10px 0 5px}
+.lane{position:relative;background-color:#f0f2ed;background-image:linear-gradient(90deg,#dce5db 1px,transparent 1px);background-size:25% 100%;height:24px;border-radius:6px;margin-bottom:3px;overflow:hidden}
+.lane button{position:absolute;height:100%;padding:0;border-radius:4px;min-width:2px;border-right:1px solid white}
+.lane button:focus-visible{outline:2px solid #14382d;outline-offset:-2px}
+#agenda{margin-top:12px}
+.slot{display:grid;grid-template-columns:55px minmax(0,1fr);gap:9px;margin:6px 0;align-items:stretch;font-variant-numeric:tabular-nums;scroll-margin:12px}
+.slot:focus{outline:none}
+.slot:focus .taskBlock{outline:2px solid var(--tint);outline-offset:1px}
+.slotTime{display:flex;flex-direction:column;justify-content:space-between;text-align:right;font-size:13px;padding:4px 0;line-height:1.3}
+.slotTime span{color:#63796f}
+.taskBlock{background:color-mix(in srgb,var(--tint) 10%,white);border-left:4px solid var(--tint);border-radius:5px 12px 12px 5px;display:flex;align-items:center;gap:6px;padding:8px 4px 8px 10px;min-height:51px}
+.taskInfo{flex:1;overflow-wrap:anywhere;min-width:0;font-size:14px}
+.taskInfo small{display:block;font-size:12px;margin-top:4px}
+.taskBlock button{background:transparent;color:#526a61;padding:7px;font-size:18px}
+.taskBlock .assign{font-size:12px;background:#ffffffc9;padding:7px 6px;white-space:nowrap}
+.taskBlock>span{font-size:13px;white-space:nowrap}
+.gapLabel{font-size:11px;color:#728378;margin:4px 0 4px 65px;border-left:2px dotted #c8d6ca;padding-left:10px}
+#timeline p{font-size:12px;margin:8px 0}
+#agenda .undated{font-size:13px;color:#61746c;margin:13px 0 8px}
+#agenda .undated~.slot{grid-template-columns:1fr}
+#log .openDay{display:grid;grid-template-columns:auto 1fr auto;align-items:center;gap:8px;border-radius:0;background:transparent;padding:13px 0;width:100%;font-size:14px;border-bottom:1px solid #edf1eb}
+.openDay strong{text-align:right}
+.openDay .chevron{font-size:19px;color:#789285}
+#backRange{font-size:13px;padding:8px 12px;margin:0 0 7px;color:#286347}
+#picker{max-height:90dvh;overflow:auto}
+#picker input[type=time],#editFinish{display:block;appearance:none;-webkit-appearance:none;min-height:44px;text-align:center}
+@media(min-width:701px){main>section:first-child{position:sticky;top:12px}}
+@media(max-height:665px){main>section:first-child{position:static}}
+
+#reports{scroll-margin-top:10px}
+#reportHeader{gap:5px;flex-wrap:wrap}
+#reportHeader h2{margin-right:auto;font-size:17px}
+#addManual{font-size:14px;padding:10px}
+@media(max-width:360px){#reportHeader h2{font-size:15px}#addManual{font-size:13px;padding:10px 7px}}
+@media(max-width:700px) and (max-height:720px){
+  body{padding-top:calc(12px + env(safe-area-inset-top))}
+  header{margin-bottom:9px}
+  main>section:first-child{padding-block:12px}
+  #ring{margin:8px 0 4px}
+  #readout{margin-bottom:6px}
+  #taskLine{display:flex;gap:10px;justify-content:center;align-items:center;margin-bottom:8px}
+  #seriesNote{margin:0;flex:0 1 auto;max-width:70%;line-height:1.4}
+  #task{margin:0;padding-block:10px;min-height:40px;min-width:64px}
+  #seriesNote:not(:empty)+#task{max-width:45%}
+}
+@media(max-width:700px) and (max-height:610px){
+  #ring{width:min(100%,max(178px,calc(100svh - 326px)))}
+  #task{padding-block:9px}
+  main>section:first-child{padding-block:10px}
+}
+nav button.queued{background:#ffdfcf;color:#973822}
+
+button[data-tap-tick]:not(.lane button){position:relative}
+button>.tickSurface{position:absolute;inset:0;background:transparent;display:block;cursor:pointer;border-radius:inherit;margin:0;padding:0;touch-action:manipulation;-webkit-tap-highlight-color:transparent;user-select:none;-webkit-user-select:none}
+#ring>.tickSurface{clip-path:circle(50%)}
+button>.tickSurface>input[type=checkbox]{position:absolute;top:50%;left:50%;width:1px;height:1px;min-width:0;min-height:0;margin:0;padding:0;pointer-events:none;opacity:0}
+#feedbackPref{display:flex;align-items:center;margin:0;gap:8px}
+#backup #feedbackOn{width:19px;height:19px;accent-color:#205746;padding:0;margin:0}
+#feedbackHint{display:block;line-height:1.55;margin-top:5px}
+#picker .row button,#orderPanel .row button,#taskHistory .row button{padding:10px 12px;font-size:14px;white-space:nowrap}
+#titleText,#orderPanel h2{margin-right:auto;font-size:17px}
+#choices{margin-bottom:8px;overscroll-behavior:contain}
+#pickerHistory{display:block;width:100%;text-align:left;font-size:13px;color:#22614e;background:transparent;padding:6px 0 9px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#pickerHistory:after,.taskLink:after{content:' ›';color:#668577}
+#orderPanel,#taskHistory{padding:18px;max-height:90vh;max-height:90dvh;overflow:hidden}
+#orderPanel[open],#taskHistory[open]{display:flex;flex-direction:column}
+#orderPanel p{font-size:13px;margin:10px 0}
+#orderList,#historyBody{min-height:0;overflow:auto;overscroll-behavior:contain;scrollbar-width:thin;-webkit-overflow-scrolling:touch}
+#orderList{height:56vh;overflow-anchor:none}
+.orderItem{display:flex;align-items:center;gap:3px;min-height:52px;border-bottom:1px solid #edf1eb;font-size:14px;background:white}
+.orderItem>span:nth-child(2){flex:1;min-width:0;overflow-wrap:anywhere}
+.orderItem button{padding:0;width:38px;height:40px;font-size:17px;border-radius:10px;touch-action:manipulation}
+.orderItem button:last-child{font-size:13px;width:43px}
+.orderItem button:disabled{opacity:.32}
+.grip{display:grid;place-items:center;align-self:stretch;width:36px;touch-action:none;cursor:grab;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;color:#5b786c}
+.grip:before{content:'';width:17px;height:2px;background:currentColor;box-shadow:0 -5px,0 5px}
+.orderItem.moving{position:relative;z-index:1;background:#e2f1e7;border-radius:12px;box-shadow:0 3px 12px #14392d25}
+#orderPanel .primary{margin:13px 0 0;flex:none}
+#reports .trendTitle{margin-bottom:4px;flex-wrap:wrap;gap:3px}
+#trendName{font-size:14px}
+#dayStats{font-size:12px}
+#bars{display:grid;grid-template-columns:repeat(var(--cols),minmax(0,1fr));row-gap:9px;font-variant-numeric:tabular-nums}
+#bars button{height:112px;padding:0;background:none;display:flex;flex-direction:column;justify-content:flex-end;align-items:center;border-radius:5px}
+#bars button:hover{background:#f3f7f2}
+#bars b{font:600 14px/20px Arial,sans-serif;color:#215943}
+#bars i{width:80%;max-width:25px;border-radius:5px 5px 0 0;background:#439375}
+#bars .peak i{background:#f76a50}
+#bars .peak b{color:#bc402d}
+#bars .empty b{color:#84968c;font-weight:400}
+#bars .empty i{background:#dfe7df}
+#bars .stamp{display:block;width:100%;border-top:1px solid #deebe1;padding-top:5px;font-size:12px;color:#61776b}
+#bars.dense button{height:91px}
+#bars.dense b{font-size:12px;line-height:18px}
+#bars.dense .stamp{font:11px/14px Arial,sans-serif}
+#bars.dense i{border-radius:3px 3px 0 0;width:76%}
+#taskRows td:first-child{padding:0 3px 0 0}
+.taskLink,.taskInfo .taskLink{background:transparent;text-align:left;color:#205746;max-width:100%;font-size:14px;overflow-wrap:anywhere;padding:7px 0;border-radius:4px}
+#taskRows .taskLink{width:100%;min-height:44px}
+.taskInfo .taskLink{font-weight:650;padding:3px 0}
+.taskLink:hover{text-decoration:underline}
+#taskRows .taskLink:before{content:'';display:inline-block;width:9px;height:9px;background:var(--tint);margin-right:7px;border-radius:50%}
+#historyName{min-width:0;overflow-wrap:anywhere;max-height:12vh;overflow:auto}
+#historyTabs{display:flex;gap:4px;background:#f3f5f1;border-radius:14px;padding:4px;margin:12px 0 9px}
+#historyTabs button{flex:1;padding:9px 0;font-size:14px;border-radius:11px}
+#historyTabs button:not(.on){background:transparent}
+#historyRange{display:flex;align-items:center;justify-content:space-between;margin:0;color:#557366;font-size:13px;gap:4px}
+#historyEnd{appearance:none;-webkit-appearance:none;padding:6px 8px;width:145px;min-height:32px;margin:0;font-size:14px;text-align:center;border-radius:9px}
+#historyTotals{background:#eaf4eb;padding:11px 6px;display:flex;border-radius:14px;margin:10px 0 4px;font-size:12px;text-align:center;color:#536e60}
+#historyTotals span{flex:1}
+#historyTotals strong{display:block;font-size:19px;color:#205746;margin-bottom:3px}
+#historyBody{padding:0 3px 6px;max-height:53vh}
+.historyMonth h3{font-size:14px;display:flex;align-items:center;justify-content:space-between;margin:16px 0 8px}
+.historyMonth small{font-size:12px;font-weight:400}
+.weekGrid{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px;text-align:center;font-variant-numeric:tabular-nums;align-items:center}
+.weekGrid small{font-size:12px;padding-bottom:2px}
+.weekGrid button,.weekGrid>span{font-size:12px;padding:4px 0;line-height:16px;border-radius:9px}
+.weekGrid>span{color:#889b91;align-self:start}
+.weekGrid button{background:#e1f1e7;color:#205746}
+.weekGrid button[aria-pressed=true]{background:#205746;color:white}
+.weekGrid b{display:block;font-size:13px;line-height:17px}
+.histDetail{margin:9px 0 0;padding:9px 11px;background:#f4f7f2;border-radius:12px;font-size:13px;line-height:1.7;overflow-wrap:anywhere}
+.histDetail strong{display:block}
+#historyTip{font-size:12px;margin:9px 0 0;line-height:1.5}
+@media(max-width:355px){#picker,#taskHistory,#orderPanel{padding:14px}#picker .row button{padding:10px 8px}#titleText{font-size:15px}}
+@media(max-height:530px){#orderPanel[open],#taskHistory[open]{display:block;overflow:auto}#historyBody{max-height:none}#orderList{height:45vh}}
+#orderList{position:relative}
+:root{--page:#F6EBD8;--ink:#263f39;--dial-track:#eddbbd;--dial-face:#fffdf8;--selected:#205746;--dial-shadow:#885e281f}
+:root[data-phase=focus]{--page:#6E97D2;--ink:#10294b;--dial-track:#bcdcf9;--dial-face:#fff;--selected:#1d487f;--dial-shadow:#153e802b}
+:root[data-phase=rest]{--page:#B4E3CB;--ink:#123e32;--dial-track:#d7f5e7;--dial-face:#fcfffd;--selected:#1a604b;--dial-shadow:#2a644929}
+html{background-color:var(--page);min-height:100%;-webkit-text-size-adjust:100%}
+body{background:transparent}
+header,main>section:first-child{color:var(--ink)}
+main>section:first-child{border-color:transparent;background:transparent;box-shadow:none}
+header button,#reset,#task{background:#ffffffd9;color:var(--ink)}
+#task.live{opacity:1}
+#task,#reset,header button{box-shadow:0 2px 5px #173e5910}
+nav{background:#ffffffab}
+nav .on{background:var(--selected)}
+#ring{filter:drop-shadow(0 7px 10px var(--dial-shadow))}
+#track{fill:var(--dial-face);stroke:var(--dial-track)}
+#readout .endpoint,#readout .endpoint b,#statusText,#seriesNote{color:var(--ink)}
+#clock{display:block;line-height:1.03;letter-spacing:-.8px}
+#timerCaption{display:flex;align-items:center;justify-content:center;margin-top:5px;gap:8px;white-space:nowrap}
+#statusText{margin:0;font-weight:600}
+[data-phase=focus] #clock,[data-phase=focus] header>span{color:white;text-shadow:0 1px 3px #143b6933}
+[data-phase=focus] #seriesNote strong{color:#0b2343}
+[data-phase=focus] #go{background:#153d71}
+[data-phase=rest] #go{background:#1a604b}
+[data-phase=focus] .endpoint:first-child span:before{outline:1px solid #fff9}
+@media(max-width:700px){
+  main>section:first-child{padding:0 0 6px;border:0}
+  #ring{width:min(100%,368px,max(178px,calc(100svh - 305px - env(safe-area-inset-top) - env(safe-area-inset-bottom))))}
+}
+@media(max-width:700px) and (max-height:720px){
+  #ring{width:min(100%,368px,max(165px,calc(100svh - 304px - env(safe-area-inset-top) - env(safe-area-inset-bottom))))}
+}
+@media(max-width:360px){
+  #timerCaption{gap:5px}
+  .endpoint,#statusText{font-size:12px}
+}
+@media(prefers-reduced-motion:no-preference){html{transition:background-color .32s ease}}
+header{margin:0 0 12px;gap:7px}
+#todayBadge{--size:60px;display:flex;align-items:center;justify-content:center;flex-direction:column;flex:none;width:var(--size);height:var(--size);border-radius:50%;border:4px solid rgba(255,255,255,.8);box-shadow:0 2px 5px #15335515;background:#ead6b9;color:#43321f;line-height:1;font-weight:600;gap:1px;font-size:11px}
+#todayCount{font:700 25px/1 Arial,sans-serif;font-variant-numeric:tabular-nums}
+#todayCount.wide{font-size:19px}
+#todayCount.extra{font-size:14px}
+[data-phase=focus] #todayBadge{background:#456fa7;color:white;border-color:#c5e1ff}
+[data-phase=rest] #todayBadge{background:#33765c;color:white;border-color:#e8fff2}
+#taskLine{display:block;text-align:center;margin:10px 0 0}
+#taskLine #task{display:inline-block;vertical-align:middle;font-size:20px;line-height:1.22;font-weight:650;max-width:100%;margin:0;padding:8px 18px;min-height:43px}
+#taskLine #task.live{background:none;box-shadow:none;font-size:21px;white-space:normal;overflow-wrap:anywhere;padding-inline:4px}
+[data-phase=focus] #task.live{color:#fff;text-shadow:0 1px 3px #143b6940}
+#seriesNote{margin:0 auto 9px;max-width:100%;line-height:1.35}
+#ring{margin-top:7px}
+@media(max-width:440px){
+  header{font-size:18px;gap:5px;margin-bottom:9px}
+  header img{width:28px}
+  header button{font-size:13px;padding:0 8px}
+  #todayBadge{--size:55px;border-width:3px}
+  #todayCount{font-size:24px}
+}
+@media(max-width:389px){
+  header{gap:4px;font-size:17px}
+  header button{padding:0 7px}
+  #wakeButton{justify-content:center;min-width:40px}
+  #wakeButton svg{display:block;width:19px;height:19px}
+  #wakeButton:not(.lit) svg{display:none}
+}
+@media(max-width:365px){
+  header{font-size:16px}
+  header img{width:24px}
+  header button{font-size:12px;padding:0 6px}
+  #wakeButton #wakeLabel{display:none} #wakeButton:not(.lit) svg{display:block}
+  #todayBadge{--size:51px}
+  #todayCount{font-size:22px}
+}
+@media(max-width:700px){
+  #ring{width:min(100%,368px,max(148px,calc(100svh - 343px - env(safe-area-inset-top) - env(safe-area-inset-bottom))))}
+}
+@media(max-width:700px) and (max-height:720px){
+  header{margin-bottom:7px}
+  #taskLine{margin-top:6px}
+  #taskLine #task{min-height:40px;padding:6px 14px;font-size:19px}
+  #taskLine #task.live{font-size:20px}
+  #ring{margin-top:4px;width:min(100%,368px,max(148px,calc(100svh - 303px - env(safe-area-inset-top) - env(safe-area-inset-bottom))))}
+  main>section:has(#seriesNote:not(:empty)) #ring{width:min(100%,368px,max(148px,calc(100svh - 327px - env(safe-area-inset-top) - env(safe-area-inset-bottom))))}
+  #seriesNote{margin-bottom:6px}
+}
+#taskLine #task{display:inline-flex;justify-content:center;align-items:center;gap:9px}
+#taskLabel{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;min-width:0}
+#task::after{content:"";flex:none;width:7px;height:7px;border:solid currentColor;border-width:0 2px 2px 0;transform:translateY(-2px) rotate(45deg);opacity:.8}
+#taskLine #task.live{padding-inline:14px;background:#ffffff40;border-radius:16px;box-shadow:none}
+[data-phase=focus] #taskLine #task.live{background:#254f882e;color:white}
+#task:focus-visible{outline:2px solid var(--ink);outline-offset:3px}
+#picker.switching[open]{display:flex;flex-direction:column}
+#picker.switching>*{flex-shrink:0}
+#picker.switching .row{order:-3}
+#switchTip{order:-2;font-size:13px;line-height:1.5;margin:10px 0 4px}
+#picker.switching #newName{order:-1}
+#picker.switching #choices{max-height:34vh;max-height:34dvh;min-height:48px;flex-shrink:1;margin-top:6px}
+#picker.switching #choices:has(button:not([hidden])){min-height:46px}
+#picker.switching #choices:has(button):not(:has(button:not([hidden]))){display:none}
+#picker.switching #saveBtn{flex:none}
+#choices button{max-width:100%}
+#langSwitch{display:flex;gap:3px;padding:3px;border-radius:14px;background:#eff3ed}
+#langSwitch button{font-size:14px;padding:10px 13px;border-radius:12px}
+#langSwitch button:not(.on){background:transparent}
+#languageRow{margin:6px 0 17px}
+#backup{max-height:90dvh;overflow:auto}
+#backup hr{margin:13px 0}
+#backup h3{margin:12px 0 6px}
+#backup p{margin:6px 0;font-size:14px;line-height:1.5}
+:lang(en) #backup h2{font-size:17px}
+html[lang=en] nav{grid-template-columns:.82fr .9fr .9fr 1.12fr 1.12fr}
+html[lang=en] nav button{font-size:14px;white-space:normal;line-height:1.15;padding:6px 2px}
+html[lang=en] #todayBadge span{font-size:11px}
+html[lang=en] #todayBadge{gap:0}
+html[lang=en] #periodPicker{font-size:13px;line-height:1.25}
+html[lang=en] #switchDate #nowDate{font-size:12px;padding:8px}
+html[lang=en] #reports .row h3{font-size:15px}
+html[lang=en] #reports .metrics small{font-size:13px}
+html[lang=en] #reports .metrics{padding-inline:14px}
+html[lang=en] .breakdown td:nth-child(2){font-size:16px}
+html[lang=en] .breakdown td:last-child{white-space:normal}
+html[lang=en] #log .openDay{font-size:13px;gap:4px}
+html[lang=en] #historyStart{font-size:12px}
+html[lang=en] #historyTotals{font-size:12px}
+html[lang=en] .weekGrid b{font-size:14px}
+html[lang=en] #titleText{font-size:16px}
+html[lang=en] #taskLine #task{max-width:100%}
+html[lang=en] #trial button{font-size:13px}
+@media(max-width:440px){
+ html[lang=en] nav button{font-size:13px}
+ html[lang=en] #backup{padding:16px}
+ html[lang=en] header button{font-size:13px;padding-inline:8px}
+ html[lang=en] #wakeButton{gap:4px}
+ html[lang=en] .slot{grid-template-columns:45px minmax(0,1fr);gap:5px}
+ html[lang=en] .taskBlock{gap:3px;padding-left:6px}
+ html[lang=en] .taskBlock button.assign{padding-inline:4px;white-space:normal}
+ html[lang=en] .taskBlock button[aria-label^="Delete"]{padding-inline:5px}
+ html[lang=en] #picker .row button{padding-inline:9px}
+}
+@media(max-width:365px){
+ html[lang=en] nav{grid-template-columns:.76fr .83fr .85fr 1.23fr 1.18fr}
+ html[lang=en] nav button{font-size:12px;padding-inline:0}
+ html[lang=en] #langSwitch button{padding-inline:10px}
+ html[lang=en] #historyEnd{width:130px}
+ html[lang=en] #log .openDay{font-size:12px}
+ html[lang=en] #picker .row button{padding-inline:7px}
+ html[lang=en] #trial button{font-size:12px}
+ html[lang=en] #todayBadge span{font-size:10px}
+}
+</style>
+<header><span><img src=tomato.svg> 一刻番茄</span><button id="wakeButton"><svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1.5 1.5m11 11L19 19M5 19l1.5-1.5m11-11L19 5"/></svg><span id="wakeLabel">申请中</span></button><button onclick="backup.showModal()">设置与备份</button><div id="todayBadge" role="status" aria-atomic="true" title="今日累计番茄数"><span>今日</span><b id="todayCount">0</b></div></header>
+<main><section><nav aria-label="计时模式">
+<button onclick="mode(0,1)">专注</button>
+<button onclick="mode(0,2)">双番茄</button>
+<button onclick="mode(0,0)">无限番茄</button>
+<button onclick="mode(1)">短休息</button>
+<button onclick="mode(2)">长休息</button></nav>
+<div id="taskLine"><button id="task" aria-haspopup="dialog" aria-controls="picker" onclick="choose(false)"><span id="taskLabel"></span></button></div>
+<button type="button" id="ring" aria-label="点击表盘开始番茄" onclick="tapClock()">
+<svg id="face" viewBox="-160 -160 320 320" role="img" aria-label="当地时间">
+  <circle id="track" r="146" fill="#fffcf5" stroke="#f2eee5" stroke-width="24"/>
+  <g id="period"></g>
+  <g id="dialMarks" text-anchor="middle"></g>
+  <image href="tomato.svg" x="-14" y="-67" width="28" height="28"/>
+  <g stroke-linecap="round">
+    <line id="hourHand" y1="10" y2="-64" stroke="#183d34" stroke-width="9"/>
+    <line id="minuteHand" y1="13" y2="-96" stroke="#183d34" stroke-width="5"/>
+  </g>
+  <circle r="8" fill="#183d34"/><circle r="3.8" fill="var(--accent)"/>
+</svg>
+</button>
+<div id="readout" class="idle">
+  <div class="endpoint"><span id="fromLabel">开始</span><b id="fromTime"></b></div>
+  <div><b id="clock" role="timer">25:00</b><div id="timerCaption"><span id="statusText">准备专注</span></div></div>
+  <div class="endpoint"><span id="untilLabel">结束</span><b id="untilTime"></b></div>
+</div>
+<div id="seriesNote" role="status"></div>
+<div class=row><button class=primary id=go onclick="toggle()"></button><button id=reset aria-label="重置计时" onclick="stopTimer()">↻</button></div></section>
+<section id="reports">
+<button id="backRange" hidden onclick="returnRange()">‹ 返回统计</button>
+<div id="reportHeader" class=row><h2 id=heading>今日统计</h2><button id="addManual" style="background:#ffebe5;color:#b73f2e" onclick="choose(true)">＋ 补记番茄</button></div>
+<div id="scopes" role="group" aria-label="统计周期">
+<button onclick="setScope('day')">日</button><button onclick="setScope('week')">周</button><button onclick="setScope('month')">月</button><button onclick="setScope('custom')">自定义</button>
+</div>
+<div class=row id="switchDate">
+<button aria-label="上一期" onclick="move(-1)">‹</button>
+<label id="periodPicker"><b id="periodText"></b><input type=date min="0001-01-01" id=date aria-label="选择日期" onchange="stats()"></label>
+<button id=next aria-label="下一期" onclick="move(1)">›</button>
+<button id="nowDate" onclick="date.value=day();stats()">今天</button>
+</div>
+<div id="customDates" hidden>
+<div class="row"><label>开始日期<input id="rangeStart" type=date onchange="stats()"></label><label>结束日期<input id="rangeEnd" type=date onchange="stats()"></label></div>
+<div class="row shortcuts"><button onclick="preset(7)">近 7 天</button><button onclick="preset(30)">近 30 天</button><button onclick="preset(0)">全部记录</button></div>
+<div id="rangeError" role="alert"></div>
+</div>
+<div id="reportBody">
+<div class=metrics><div><small>完成番茄</small><b id=count>0</b>个</div><div><small>专注时长</small><b id=total>0</b>分钟</div></div>
+<div id="timeline" hidden>
+<div class="row"><h3>专注时间线</h3><small id="chartTip"></small></div>
+<div id="strip"></div><div id="agenda"></div><p id="timeNote"></p>
+</div>
+<div id="trend" hidden>
+<div class="row trendTitle"><b id="trendName">每日专注</b><small id="dayStats"></small></div>
+<div id="bars"></div>
+</div>
+<div class="row" id="categoryTitle"><h3>按任务统计</h3><label id="showEmpty"><input type="checkbox" id="includeEmpty" onchange="stats()">显示 0 个的任务</label></div>
+<table class="breakdown" aria-label="按任务统计"><thead><tr><th>名字 · 点看历史</th><th>番茄数</th><th>专注时长</th></tr></thead><tbody id="taskRows"></tbody></table>
+<details id="modeCounts"><summary>按模式统计</summary>
+<table class="breakdown" aria-label="按模式统计"><thead><tr><th>模式</th><th>番茄数</th><th>专注时长</th></tr></thead><tbody id="modeRows"></tbody></table>
+<small id="oldModeNote" hidden>早期计时记录没有保存模式，已列入「未分类」。</small></details>
+<div id="dayList"><hr><h2 id="listTitle">每日明细</h2><div id=log></div></div>
+</div></section></main>
+<dialog id="editTime"><form id="timeForm"><div class="row"><h2>补充时间</h2><button type="button" onclick="$('editTime').close()">关闭</button></div><p id="timeSubject"></p><label>结束时间<input type="time" required id="editFinish"></label><button type="submit" class="primary">保存时间</button></form></dialog>
+<dialog id=picker aria-labelledby="titleText"><div class=row><h2 id=titleText></h2><button onclick="startOrder()">排序</button><button onclick="picker.close()">关闭</button></div><p id="switchTip" hidden></p><div id=choices></div><button id="pickerHistory" onclick="openHistory(selected)"></button><input id=newName aria-label="番茄名字" maxlength=40 enterkeyhint="done" autocomplete="off" placeholder="＋ 输入新名字，如修改论文" oninput="highlight()"><label id="minutesLabel">时长（分钟）<input type=number min=1 max=180 id=minutes inputmode=numeric></label><label id=dayLabel>完成日期<input id=when type=date></label><label id="finishField">结束时间（可选）<input type="time" id="manualFinish"></label><button class=primary id=saveBtn onclick="applyChoice()"></button></dialog>
+<dialog id="orderPanel" aria-labelledby="orderTitle">
+  <div class="row"><h2 id="orderTitle">调整名字顺序</h2><button onclick="$('orderPanel').close()">取消</button></div>
+  <p>拖动左侧横线，或用箭头移动。常用的名字可以直接置顶。</p>
+  <div id="orderList"></div>
+  <button class="primary" onclick="commitOrder()">保存顺序</button>
+</dialog>
+<dialog id="taskHistory" aria-labelledby="historyName">
+  <div class="row"><h2 id="historyName"></h2><button onclick="$('taskHistory').close()">关闭</button></div>
+  <div id="historyTabs" role="group" aria-label="历史范围">
+    <button onclick="drawHistory(7)">近一周</button><button onclick="drawHistory(30)">近一月</button><button onclick="drawHistory(365)">近一年</button>
+  </div>
+  <label id="historyRange"><span id="historyStart"></span><input id="historyEnd" type="date" aria-label="截止日期" onchange="drawHistory()"></label>
+  <div id="historyTotals" aria-live="polite"></div>
+  <div id="historyBody"></div>
+  <p id="historyTip">绿色表示有记录，日期下方是番茄数。点日期查看时段。</p>
+</dialog>
+<dialog id=backup><div class=row><h2>设置与备份 <small>v21</small></h2><button onclick="backup.close()">关闭</button></div><hr>
+<div class="row" id="languageRow"><b>语言</b><div id="langSwitch" role="group" aria-label="语言选择">
+<button type="button" data-lang="en" lang="en" onclick="switchLanguage('en')">English</button>
+<button type="button" data-lang="zh" lang="zh-CN" onclick="switchLanguage('zh')">中文</button></div></div>
+
+<div class="row"><label id="feedbackPref"><input type="checkbox" id="feedbackOn" checked>点击轻震</label><button type="button" id="feedbackTest">试一下</button></div>
+<small id="feedbackHint" role="status">点击表盘和按钮时尝试轻震一次。</small><hr><div class="row"><b>离线使用</b><button id="updateApp">检查更新</button></div><small id="cacheInfo" role="status" style="display:block;margin-top:6px;line-height:1.55">正在准备离线缓存…</small><hr><h3>数据备份</h3><p>记录仅保存在当前设备。换手机前，请导出到 iCloud 云盘，再在新手机导入。导入会覆盖现有记录和名字。</p><button class=primary onclick="exportData()">导出 JSON 备份</button><label>从备份恢复<input type=file accept=".json,application/json" onchange="restore(this)"></label></dialog>
+<script>
+// Bind only the original interface text. User-provided task names remain literal.
+const langKey='yike.language.v1'
+let english=true
+try{english=localStorage.getItem(langKey)!=='zh'}catch{}
+const enText={
+ " 个": "",
+ " 个</strong> · 共 ": "</strong> · Total ",
+ " 个</strong> · 已完成 ": "</strong> · Completed ",
+ " 个番茄": "",
+ " 个番茄会保留。": "",
+ " 分钟": " min",
+ " 天 · ": " days · ",
+ " 天 · 日均 ": " days · Avg. ",
+ " 天番茄数": " days",
+ " 小时 ": " hr ",
+ " 条记录覆盖当前数据并重置计时？": " records in this backup and reset the timer?",
+ " 查看时间线": " · View timeline",
+ " 的「": " for “",
+ " 至": " to",
+ " 至 ": " to ",
+ "</strong> · 再点取消": "</strong> · Tap again to cancel",
+ "<p>所选日期内还没有记录。</p>": "<p>No sessions in this date range.</p>",
+ "<p>这一天还没有完成的番茄。</p>": "<p>No Pomodoros completed this day.</p>",
+ "<strong>已完成 ": "<strong>Completed ",
+ "<strong>本轮后结束</strong> · 已完成 ": "<strong>Last session</strong> · Completed ",
+ "<strong>第 ": "<strong>Session ",
+ "‹ 返回": "‹ Back to ",
+ "‹ 返回统计": "‹ Back to stats",
+ "Ⅱ  暂停": "Ⅱ  Pause",
+ "▶  开始": "▶  Start ",
+ "▶  继续": "▶  Resume",
+ "「约」表示根据结束时间和专注时长推算的开始时间。": "A tilde (~) marks a start time estimated from the end time and duration.",
+ "」的历史": "”",
+ "」的记录。": "” in this range.",
+ "」记录？": "”?",
+ "一刻番茄": "Yike",
+ "上一期": "Previous period",
+ "上移": "Move up",
+ "下一期": "Next period",
+ "下一项 · ": "Next · ",
+ "下移": "Move down",
+ "不支持常亮": "Unavailable",
+ "专注": "Focus",
+ "专注 ": "Active ",
+ "专注分钟": "Minutes",
+ "专注时长": "Focus time",
+ "专注时间线": "Timeline",
+ "个": "",
+ "今天": "Today",
+ "今日": "Today",
+ "今日累计 ": "Pomodoros today · ",
+ "今日累计番茄数": "Pomodoros completed today",
+ "今日统计": "Today",
+ "从备份恢复": "Restore from backup",
+ "休息": "Break",
+ "保存时间": "Save time",
+ "保存顺序": "Save order",
+ "全部记录": "All time",
+ "关闭": "Close",
+ "写代码": "Coding",
+ "写论文": "Writing",
+ "准备专注": "Ready",
+ "分钟": "min",
+ "切换名字": "Switch task",
+ "切换番茄名字": "Switch task",
+ "删除 ": "Delete the session on ",
+ "删除记录 ": "Delete session for ",
+ "前日 ": "Prev. day ",
+ "单番茄": "Single",
+ "历史范围": "History range",
+ "双番茄": "Double",
+ "取消": "Cancel",
+ "名字 · 点看历史": "Task · history",
+ "名字列表已更新，请重新排序。": "The task list has changed. Please reorder it again.",
+ "周": "Week",
+ "周统计": "weekly stats",
+ "回到页面后自动申请": "Will retry when you return",
+ "备课": "Class prep",
+ "完成日期": "Completion date",
+ "完成番茄": "Pomodoros",
+ "导出 JSON 备份": "Export JSON backup",
+ "已完成的 ": " Completed sessions kept · ",
+ "已尝试轻震。实际效果取决于设备和系统设置。": "Haptic feedback requested. Results depend on your device settings.",
+ "已常亮": "Awake",
+ "已是最新版本，离线缓存已就绪。": "Up to date and ready to use offline.",
+ "已暂停": "Paused",
+ "开启常亮": "Stay awake",
+ "开始": "Start",
+ "开始于 ": "Started on ",
+ "开始日期": "From",
+ "开始番茄": "start a Pomodoro",
+ "当前浏览器不支持屏幕常亮。请用新版 Safari 打开。如果从 iPhone 主屏幕启动，请使用 iOS 18.4 或更新版本。": "This browser does not support keeping the screen awake. Try a recent version of Safari.",
+ "当前浏览器没有可用的触觉接口。": "Haptic feedback is unavailable in this browser.",
+ "当地时间": "Local time",
+ "当地时间 ": "Local time ",
+ "截止日期": "End date",
+ "手动补记": "Manual",
+ "打开新版": "Open update",
+ "拖动左侧横线，或用箭头移动。常用的名字可以直接置顶。": "Drag a handle or use the arrows to move a task. Tap Top to move it to the first position.",
+ "按任务统计": "By task",
+ "按模式统计": "By mode",
+ "排序": "Sort",
+ "搜索或输入新名字": "Search or enter a new task",
+ "改时间": "Edit",
+ "数据备份": "Backup",
+ "新版已就绪，重新打开即可使用。": "Update ready. Reopen the app to use it.",
+ "无法检查更新，请确认网络连接。": "Unable to check for updates. Check your connection.",
+ "无法读取备份": "Could not read this backup.",
+ "无限番茄": "Infinite",
+ "日": "Day",
+ "早期计时记录没有保存模式，已列入「未分类」。": "Older records without a timer mode appear under Unclassified.",
+ "时长（分钟）": "Duration (minutes)",
+ "显示 0 个的任务": "Show inactive tasks",
+ "暂停 ": "Paused ",
+ "更新未完成，请稍后再试。": "Update incomplete. Please try again later.",
+ "月": "Month",
+ "月统计": "monthly stats",
+ "有记录的天数": "Active days",
+ "未分类": "Unclassified",
+ "未填写时间 · ": "No time recorded · ",
+ "未能启用离线缓存，请联网后重试。": "Could not enable offline access. Reconnect and try again.",
+ "未记录时间": "No time recorded",
+ "本周": "This week",
+ "本地保存失败，请先导出备份。": "Could not save locally. Export a backup first.",
+ "本地保存失败，请导出备份。": "Could not save locally. Please export a backup.",
+ "本月": "This month",
+ "本轮后接<strong>": "Next · <strong>",
+ "查看「": "History for “",
+ "查看最近一次 · ": "Show latest · ",
+ "检查完成，请重新打开确认离线状态。": "Check complete. Reopen to verify offline access.",
+ "检查更新": "Check for updates",
+ "模式": "Mode",
+ "次日": "Next day · ",
+ "正在准备离线缓存…": "Preparing offline access…",
+ "正在检查更新…": "Checking for updates…",
+ "正在申请常亮": "Requesting screen wake lock",
+ "正在缓存新版…": "Downloading update…",
+ "此环境不支持离线缓存，请在 HTTPS 下打开。": "Offline access is unavailable. Open this app over HTTPS.",
+ "每 ": "Every ",
+ "每 25 分钟记 1 个，直到手动结束": "One session every 25 min until you stop",
+ "每日专注": "Daily focus",
+ "每日明细": "Daily totals",
+ "每日番茄数": "Daily count",
+ "添加完成记录": "Log completed session",
+ "添加并切换": "Add and switch",
+ "点击表盘": "Tap the clock to ",
+ "点击表盘和按钮时尝试轻震一次。": "Feel a light tap when you touch the clock or a button.",
+ "点击表盘开始番茄": "Tap the clock to start a Pomodoro",
+ "点击轻震": "Haptic feedback",
+ "点击轻震已关闭。": "Haptic feedback is off.",
+ "点名字直接切换，下个番茄生效。": "Tap a task to use it for your next Pomodoro.",
+ "点名字立即切换，计时不中断。": "Tap a task to switch without interrupting the timer.",
+ "点按保持屏幕常亮": "Tap to keep the screen on",
+ "点按关闭常亮": "Tap to turn off screen wake lock",
+ "点按查看说明": "Tap for details",
+ "点色块查看对应番茄": "Tap a block for details",
+ "用备份中的 ": "Replace all current data with the ",
+ "申请中": "Enabling",
+ "番茄-": "Yike-",
+ "番茄名字": "Task name",
+ "番茄数": "Count",
+ "短休息": "Short break",
+ "确认选择": "Confirm",
+ "离线使用": "Offline access",
+ "离线缓存已就绪，可断网使用。": "Ready to use offline.",
+ "离线缓存未完成，请联网后重试。": "Offline setup is incomplete. Reconnect and try again.",
+ "等待常亮": "Waiting",
+ "系统已停止常亮，点按重试": "Screen wake lock released. Tap to retry",
+ "系统暂未允许屏幕常亮。请检查低电量模式或电池电量，再点「重试常亮」。": "Could not keep the screen awake. Check your battery and power settings, then tap Retry.",
+ "系统未允许常亮，点按重试": "Screen wake lock unavailable. Tap to retry",
+ "约": "~",
+ "约 ": "~",
+ "结束": "End",
+ "结束当前番茄": "end this Pomodoro",
+ "结束日期": "To",
+ "结束时间": "End time",
+ "结束时间（可选）": "End time (optional)",
+ "结束计时": "End timer",
+ "结束这次休息？": "End this break?",
+ "统计周期": "Date range",
+ "绿色表示有记录，日期下方是番茄数。点日期查看时段。": "Green dates show completed Pomodoros. Tap a date to see session times.",
+ "置顶": "Top",
+ "自定义": "Custom",
+ "自定义统计": "custom stats",
+ "若没有感觉到轻震，当前 iOS 版本或系统设置可能不支持。": "If you feel no tap, this iOS version or your system settings may not support it.",
+ "补充时间": "Edit time",
+ "补时间": "Add time",
+ "补记番茄": "Log session",
+ "要结束当前番茄吗？未完成的部分不计入统计。": "End this Pomodoro? The unfinished session won’t count.",
+ "计时模式": "Timer mode",
+ "记录仅保存在当前设备。换手机前，请导出到 iCloud 云盘，再在新手机导入。导入会覆盖现有记录和名字。": "Records stay on this device. Export a backup before switching devices. Restoring a backup replaces all current records and task names.",
+ "记录已更新，请重新选择。": "Records have changed. Please select the session again.",
+ "设置与备份": "Settings",
+ "设置与备份 ": "Settings & backup ",
+ "试一下": "Try it",
+ "语言": "Language",
+ "语言选择": "Language selection",
+ "请选择有效日期和 1–180 分钟的整数时长": "Select a valid date and enter a whole number of minutes from 1 to 180.",
+ "请选择有效日期，结束日期不能早于开始日期或晚于今天。": "Choose a valid range ending on or before today.",
+ "读论文": "Reading",
+ "调整名字顺序": "Reorder tasks",
+ "跳过休息，开始番茄": "skip break and start a Pomodoro",
+ "近 30 天": "Last 30 days",
+ "近 7 天": "Last 7 days",
+ "近一周": "7 days",
+ "近一年": "365 days",
+ "近一月": "30 days",
+ "这段时间没有「": "No sessions for “",
+ "连续 2 × 25 分钟，之后休息 10 分钟": "2 × 25 min, then a 10 min break",
+ "选择下个番茄名字": "Next task",
+ "选择日期": "Select date",
+ "选择番茄名字": "Choose task",
+ "重置计时": "Reset timer",
+ "重试常亮": "Retry",
+ "长休息": "Long break",
+ "间隔 ": "Gap · ",
+ "预计": "Est. end",
+ "＋ 补记番茄": "+ Log session",
+ "＋ 输入新名字，如修改论文": "+ Enter a new task name",
+ "，切换番茄名字": ", switch task",
+ "，开始 ": ", start ",
+ "，预计结束 ": ", expected end "
+}
+const L=zh=>english?(enText[zh]??zh):zh
+const perSession=n=>english?n+(n===1?' session':' sessions'):n+' 个'
+const monthsEn=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec']
+function enPeriod(kind,start,end){
+  const md=d=>monthsEn[+d.slice(5,7)-1]+' '+Number(d.slice(8))
+  const y=start.slice(0,4)
+  if(kind==='month')return monthsEn[+start.slice(5,7)-1]+' '+y
+  if(kind==='week'){
+    if(y!==end.slice(0,4))return shortDate(start)+'/'+y.slice(2)+' – '+shortDate(end)+'/'+end.slice(2,4)
+    return md(start)+' – '+(start.slice(5,7)===end.slice(5,7)?Number(end.slice(8)):md(end))+', '+y
+  }
+  return md(start)+', '+y
+}
+const uiBindings=[]
+const originalTitle=document.title
+function bindLabels(){
+  const walker=document.createTreeWalker(document.body,NodeFilter.SHOW_TEXT)
+  for(let node=walker.nextNode();node;node=walker.nextNode()){
+    if(node.parentElement.closest('script,style'))continue
+    const raw=node.nodeValue
+    if(!/[一-鿿]/.test(raw))continue
+    const label=Object.hasOwn(enText,raw)?raw:raw.trim()
+    if(!Object.hasOwn(enText,label))continue
+    const target=node
+    uiBindings.push(()=>{target.nodeValue=raw.replace(label,L(label))})
+  }
+  for(const el of document.querySelectorAll('[title],[placeholder],[aria-label]')){
+    for(const key of ['title','aria-label','placeholder']){
+      const txt=el.getAttribute(key)
+      if(txt&&Object.hasOwn(enText,txt))uiBindings.push(()=>el.setAttribute(key,L(txt)))
+    }
+  }
+}
+function applyLanguage(){
+  document.documentElement.lang=english?'en':'zh-CN'
+  document.title=L(originalTitle)
+  for(const render of uiBindings)render()
+  for(const b of document.querySelectorAll('#langSwitch button')){
+    const on=b.dataset.lang===(english?'en':'zh')
+    b.classList.toggle('on',on)
+    b.setAttribute('aria-pressed',String(on))
+  }
+}
+function switchLanguage(lang){
+  const isEnglish=lang==='en'
+  if(english===isEnglish)return
+  const restore=[]
+  // Keep the current update, haptic and screen-lock states when the language changes.
+  for(const id of ['cacheInfo','updateApp','wakeLabel','feedbackHint','storageWarning']){
+    const el=document.getElementById(id)
+    if(!el)continue
+    const key=english?Object.keys(enText).find(k=>enText[k]===el.textContent):el.textContent
+    if(key&&Object.hasOwn(enText,key))restore.push(()=>{el.textContent=L(key)})
+  }
+  const hint=wakeButton.title
+  const wakeHint=english?Object.keys(enText).find(k=>enText[k]===hint):hint
+  english=isEnglish
+  try{localStorage.setItem(langKey,lang)}catch{}
+  applyLanguage()
+  for(const render of restore)render()
+  if(wakeHint)showWake(wakeLabel.textContent,L(wakeHint),wakeButton.classList.contains('lit'))
+  lastFrame=''
+  $('taskLabel').textContent=''
+  stats()
+  tick()
+}
+bindLabels()
+applyLanguage()
+
+
+const $=id=>document.getElementById(id),key='yike.timer.1',pad=n=>String(n).padStart(2,'0'),day=(d=new Date())=>d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate())
+let state=JSON.parse(localStorage.getItem(key))||{names:[L('写论文'),L('读论文'),L('写代码'),L('备课')],records:[],name:L('写论文'),duration:25,mode:0,end:0,left:0},selected,manual,audioCtx,last=day()
+function save(){try{localStorage.setItem(key,JSON.stringify(state))}catch{alert(L('本地保存失败，请导出备份。'))}}
+// Work with local calendar dates. UTC day indices avoid DST offset changes.
+const scopes=['day','week','month','custom']
+let scope='day'
+const asLocal=d=>new Date(d+'T12:00:00')
+const shiftDay=(d,k)=>{const v=asLocal(d);v.setDate(v.getDate()+k);return day(v)}
+const dayIndex=d=>Date.parse(d+'T00:00:00Z')/86400000
+const shortDate=d=>Number(d.slice(5,7))+'/'+Number(d.slice(8))
+function periodFor(kind,anchor){
+  if(kind==='week'){
+    const start=shiftDay(anchor,-((asLocal(anchor).getDay()+6)%7))
+    return [start,shiftDay(start,6)]
+  }
+  if(kind==='month'){
+    const start=anchor.slice(0,8)+'01',d=asLocal(start)
+    d.setMonth(d.getMonth()+1,0)
+    return [start,day(d)]
+  }
+  if(kind==='custom')return [$('rangeStart').value,$('rangeEnd').value]
+  return [anchor,anchor]
+}
+function preset(n){
+  const today=day()
+  $('rangeStart').value=n?shiftDay(today,1-n):state.records.reduce((a,r)=>a<r.day?a:r.day,today)
+  $('rangeEnd').value=today
+  stats()
+}
+function setScope(kind){
+  backTo=null
+  scope=kind
+  if(kind==='custom'&&!$('rangeStart').value)return preset(7)
+  stats()
+}
+function move(n){
+  const anchor=date.value
+  let target
+  if(scope==='month'){
+    const d=asLocal(anchor)
+    d.setMonth(d.getMonth()+n,1)
+    target=day(d)
+  }else target=shiftDay(anchor,n*(scope==='week'?7:1))
+  date.value=target>day()?day():target
+  stats()
+}
+function collect(rows,start,end){
+  const groups=new Map(),days=new Map()
+  const byMode=new Map([[L('单番茄'),[0,0]],[L('双番茄'),[0,0]],[L('无限番茄'),[0,0]]])
+  let sum=0,qty=0
+  for(const r of rows){
+    if(r.day<start||r.day>end)continue
+    sum+=r.min;qty++
+    const kind=r.manual?L('手动补记'):r.series===1?L('单番茄'):r.series===2?L('双番茄'):r.series===0?L('无限番茄'):r.time?L('未分类'):L('手动补记')
+    const pair=byMode.get(kind)||[0,0]
+    pair[0]++;pair[1]+=r.min;byMode.set(kind,pair)
+    const g=groups.get(r.name)||[0,0]
+    g[0]++;g[1]+=r.min;groups.set(r.name,g)
+    const entry=days.get(r.day)||{min:0,rows:[]}
+    entry.min+=r.min;entry.rows.push(r);days.set(r.day,entry)
+  }
+  return {sum,qty,groups,days,byMode}
+}
+function fillBreakdown(id,entries,sum){
+  const body=$(id)
+  body.replaceChildren()
+  for(const [name,[amount,minutes]] of entries){
+    const row=body.insertRow()
+    const cell=row.insertCell()
+    if(id==='taskRows'){
+      cell.style.setProperty('--tint',taskColor(name))
+      cell.append(taskLink(name))
+    }else cell.textContent=name
+    row.insertCell().textContent=amount+L(' 个')
+    const time=row.insertCell()
+    time.textContent=minutes+L(' 分钟')
+    if(id==='taskRows'&&sum){
+      const bar=document.createElement('div')
+      bar.className='bar'
+      const fill=document.createElement('div')
+      fill.style.background=taskColor(name)
+      fill.style.width=100*minutes/sum+'%'
+      bar.append(fill);time.append(bar)
+    }
+  }
+}
+// A record belongs to the day it finished. Clock minutes below zero refer to the previous day.
+const palette=['#e45d41','#27856f','#5276ca','#9060bc','#c08a20','#1788a8','#cf5687','#69953e','#aa6845','#5755aa']
+function taskColor(name){
+  const original=state.colorNames?.indexOf(name)??-1
+  const i=original<0?state.names.indexOf(name):original
+  return i<0?'#627969':palette[i]||'hsl('+Math.round(i*137.508%360)+' 53% 43%)'
+}
+const validClock=v=>typeof v==='string'&&/^([01]\d|2[0-3]):[0-5]\d$/.test(v)
+const toMinutes=v=>Number(v.slice(0,2))*60+Number(v.slice(3))
+function minuteText(m){
+  const x=((Math.round(m)%1440)+1440)%1440
+  return pad(Math.floor(x/60))+':'+pad(x%60)
+}
+function timeInfo(r){
+  if(!validClock(r.time))return null
+  const end=toMinutes(r.time)
+  const known=Number.isInteger(r.fromMinute)&&r.fromMinute<=end&&r.fromMinute>=-1440*366
+  const start=known?r.fromMinute:end-r.min
+  const pauses=Array.isArray(r.pauses)?r.pauses.filter(p=>Array.isArray(p)&&p.every(Number.isInteger)&&p.length===2&&p[0]>=start&&p[0]<p[1]&&p[1]<=end):[]
+  return {r,start,end,pauses,approx:!known}
+}
+let backTo=null
+function showDay(d){
+  backTo={scope,anchor:date.value,scroll:window.scrollY}
+  scope='day';date.value=d;stats()
+  $('reports').scrollIntoView({block:'start'})
+}
+function returnRange(){
+  if(!backTo)return
+  const prev=backTo
+  backTo=null;scope=prev.scope;date.value=prev.anchor;stats()
+  window.scrollTo(0,prev.scroll)
+}
+function renderTimeline(rows){
+  const agenda=$('agenda'),strip=$('strip')
+  agenda.replaceChildren();strip.replaceChildren()
+  const entries=rows.map(timeInfo).filter(Boolean).sort((a,b)=>a.start-b.start||a.end-b.end)
+  const missing=rows.filter(r=>!validClock(r.time))
+  $('timeNote').textContent=entries.some(t=>t.approx)?L('「约」表示根据结束时间和专注时长推算的开始时间。'):''
+  $('timeNote').hidden=!$('timeNote').textContent
+  $('chartTip').textContent=entries.length?L('点色块查看对应番茄'):''
+  function slot(r,t){
+    const card=document.createElement('div')
+    card.className='slot';card.tabIndex=-1
+    card.style.setProperty('--tint',taskColor(r.name))
+    if(t){
+      const times=document.createElement('div')
+      times.className='slotTime'
+      const start=document.createElement('b'),end=document.createElement('span')
+      start.textContent=(t.approx?L('约'):'')+minuteText(t.start)
+      end.textContent=minuteText(t.end)
+      times.append(start,end);card.append(times)
+    }
+    const block=document.createElement('div'),info=document.createElement('div')
+    block.className='taskBlock';info.className='taskInfo'
+    info.append(taskLink(r.name))
+    const details=[]
+    if(t&&t.start<0)details.push(L('开始于 ')+shiftDay(r.day,Math.floor(t.start/1440)))
+    if(r.manual)details.push(L('手动补记'))
+    if(t&&t.pauses.length)details.push(L('暂停 ')+t.pauses.map(([a,b])=>minuteText(a)+'–'+minuteText(b)).join(english?', ':'、'))
+    if(details.length){const desc=document.createElement('small');desc.textContent=details.join(' · ');info.append(desc)}
+    const minutes=document.createElement('span')
+    minutes.textContent=r.min+L(' 分钟');block.append(info,minutes)
+    if(!t||r.manual){
+      const assign=document.createElement('button')
+      assign.className='assign';assign.textContent=t?L('改时间'):L('补时间')
+      assign.onclick=()=>editRecordTime(r)
+      block.append(assign)
+    }
+    const del=document.createElement('button')
+    del.textContent='×';del.ariaLabel=L('删除记录 ')+r.name
+    del.onclick=()=>{
+      if(confirm(L('删除 ')+r.day+L(' 的「')+r.name+L('」记录？'))){
+        const i=state.records.indexOf(r)
+        if(i>=0){state.records.splice(i,1);save();stats()}
+      }
+    }
+    block.append(del)
+    card.append(block);agenda.append(card)
+    return card
+  }
+  if(entries.length){
+    const start=Math.floor(entries[0].start/60)*60
+    const end=Math.max(start+60,Math.ceil(Math.max(...entries.map(t=>t.end))/60)*60)
+    const length=end-start
+    const labels=document.createElement('div');labels.className='scale'
+    for(let i=0;i<=4;i++){
+      const tick=start+length*i/4,span=document.createElement('span')
+      span.textContent=(tick<0&&(i===0||tick%1440===0)?L('前日 '):'')+minuteText(tick)
+      labels.append(span)
+    }
+    strip.append(labels)
+    const lanes=[]
+    let lastEnd=null
+    for(const t of entries){
+      if(lastEnd!==null&&t.start-lastEnd>=5){
+        const gap=document.createElement('div'),n=t.start-lastEnd
+        gap.className='gapLabel';gap.textContent=L('间隔 ')+(n>=60?Math.floor(n/60)+L(' 小时 '):'')+(n%60?n%60+L(' 分钟'):'')
+        agenda.append(gap)
+      }
+      lastEnd=Math.max(lastEnd??t.end,t.end)
+      const card=slot(t.r,t)
+      let lane=lanes.find(l=>l.until<=t.start)
+      if(!lane){
+        const el=document.createElement('div');el.className='lane';strip.append(el)
+        lane={el};lanes.push(lane)
+      }
+      lane.until=t.end
+      let cursor=t.start
+      for(const [a,b] of [...t.pauses,[t.end,t.end]]){
+        if(a>cursor){
+          const btn=document.createElement('button')
+          btn.style.left=(cursor-start)*100/length+'%'
+          btn.style.width=(a-cursor)*100/length+'%'
+          btn.style.background=taskColor(t.r.name)
+          btn.title=t.r.name+' '+minuteText(cursor)+'–'+minuteText(a)
+          btn.setAttribute('aria-label',btn.title)
+          btn.onclick=()=>{card.focus({preventScroll:true});card.scrollIntoView({block:'nearest'})}
+          lane.el.append(btn)
+        }
+        cursor=b
+      }
+    }
+  }
+  if(missing.length){
+    const label=document.createElement('div');label.className='undated';label.textContent=L('未填写时间 · ')+missing.length+L(' 个')
+    agenda.append(label);missing.forEach(r=>slot(r,null))
+  }
+  if(!rows.length)agenda.innerHTML=L('<p>这一天还没有完成的番茄。</p>')
+}
+function editRecordTime(r){
+  $('timeSubject').textContent=r.day+' · '+r.name+' · '+r.min+L(' 分钟')
+  $('editFinish').value=r.time||''
+  $('timeForm').onsubmit=e=>{
+    e.preventDefault()
+    if(!state.records.includes(r)){alert(L('记录已更新，请重新选择。'));$('editTime').close();return}
+    const time=$('editFinish').value
+    if(!validClock(time))return
+    Object.assign(r,{manual:true,time,fromMinute:toMinutes(time)-r.min})
+    save();$('editTime').close();stats()
+  }
+  $('editTime').showModal()
+}
+function stats(){
+  $('backRange').hidden=!backTo
+  if(backTo)$('backRange').textContent=L('‹ 返回')+({week:L('周统计'),month:L('月统计'),custom:L('自定义统计')})[backTo.scope]
+  const today=day(),custom=scope==='custom',single=scope==='day'
+  // Count the device's current day, independently of report navigation.
+  let finished=0
+  for(const record of state.records)if(record.day===today)finished++
+  const badge=$('todayCount')
+  if(badge.textContent!==String(finished)){
+    badge.textContent=finished
+    badge.className=finished>=1000?'extra':finished>=100?'wide':''
+  }
+  $('todayBadge').setAttribute('aria-label',L('今日累计 ')+finished+L(' 个番茄'))
+  date.max=today
+  if(!date.value||date.value>today)date.value=today
+  $('rangeStart').max=$('rangeEnd').max=today
+  document.querySelectorAll('#scopes button').forEach((btn,i)=>{
+    btn.className=scopes[i]===scope?'on':''
+    btn.setAttribute('aria-pressed',String(scopes[i]===scope))
+  })
+  $('switchDate').hidden=custom
+  $('customDates').hidden=!custom
+  const [start,end]=periodFor(scope,date.value)
+  const isCurrent=end>=today
+  next.disabled=isCurrent
+  $('nowDate').hidden=isCurrent
+  const idx=scopes.indexOf(scope)
+  $('nowDate').textContent=[L('今天'),L('本周'),L('本月'),''][idx]
+  heading.textContent=english?((isCurrent||custom)?['Today','This week','This month','Custom range'][idx]:['Daily stats','Weekly stats','Monthly stats'][idx]):custom?L('自定义统计'):(isCurrent?[L('今日'),L('本周'),L('本月')][idx]:['每日','每周','每月'][idx])+'统计'
+  const invalid=!start||!end||start>end||(custom&&end>today)
+  $('rangeError').textContent=invalid?L('请选择有效日期，结束日期不能早于开始日期或晚于今天。'):''
+  $('reportBody').hidden=invalid
+  if(invalid)return
+  const year=start.slice(0,4)
+  $('periodText').textContent=english?enPeriod(scope,start,end):scope==='week'?year+'年 '+shortDate(start)+' – '+(end.slice(0,4)===year?'':end.slice(0,4)+'年 ')+shortDate(end):scope==='month'?year+'年 '+Number(start.slice(5,7))+'月':year+'年 '+Number(start.slice(5,7))+'月'+Number(start.slice(8))+'日'
+  const lastDay=end>today?today:end
+  const {sum,qty,groups,days,byMode}=collect(state.records,start,lastDay)
+  count.textContent=qty;total.textContent=sum
+  $('log').replaceChildren()
+  if($('includeEmpty').checked){
+    for(const name of state.names)if(!groups.has(name))groups.set(name,[0,0])
+  }
+  $('taskRows').closest('table').hidden=!groups.size
+  fillBreakdown('taskRows',[...groups].sort((a,b)=>b[1][0]-a[1][0]||b[1][1]-a[1][1]),sum)
+  fillBreakdown('modeRows',byMode,sum)
+  $('oldModeNote').hidden=!byMode.has(L('未分类'))
+  $('trend').hidden=single
+  if(!single)renderTrend(start,lastDay,days,sum)
+  $('timeline').hidden=!single
+  $('dayList').hidden=single
+  if(single){renderTimeline(days.get(start)?.rows||[]);return}
+  if(!qty)$('log').innerHTML=L('<p>所选日期内还没有记录。</p>')
+  for(const [d,entry] of [...days].sort(([a],[b])=>b.localeCompare(a))){
+    const open=document.createElement('button')
+    open.className='openDay';open.onclick=()=>showDay(d)
+    open.setAttribute('aria-label',d+L(' 查看时间线'))
+    const amount=document.createElement('strong'),arrow=document.createElement('span')
+    amount.textContent=perSession(entry.rows.length)+' · '+entry.min+L(' 分钟')
+    arrow.className='chevron';arrow.textContent='›'
+    open.append(d,amount,arrow);$('log').append(open)
+  }
+}
+function element(tag,text,cls){
+  const el=document.createElement(tag)
+  if(text!=null)el.textContent=text
+  if(cls)el.className=cls
+  return el
+}
+function renderTrend(start,end,days,sum){
+  const n=dayIndex(end)-dayIndex(start)+1,step=Math.ceil(n/31)
+  const bins=Array.from({length:Math.ceil(n/step)},()=>({qty:0,min:0}))
+  for(const [d,entry] of days){
+    const bin=bins[Math.floor((dayIndex(d)-dayIndex(start))/step)]
+    bin.qty+=entry.rows.length;bin.min+=entry.min
+  }
+  $('dayStats').textContent=L('专注 ')+days.size+' / '+n+L(' 天 · 日均 ')+Number((sum/n).toFixed(1))+L(' 分钟')
+  $('trendName').textContent=step===1?L('每日番茄数'):L('每 ')+step+L(' 天番茄数')
+  const peak=Math.max(...bins.map(b=>b.qty),1),bars=$('bars')
+  bars.replaceChildren()
+  const compact=bins.length>7,sameMonth=start.slice(0,7)===end.slice(0,7)
+  bars.classList.toggle('dense',compact)
+  const maxCols=Math.min(16,Math.floor(260/Math.max(sameMonth?16:32,8*String(peak).length)))
+  const cols=compact?Math.ceil(bins.length/Math.ceil(bins.length/maxCols)):bins.length
+  bars.style.setProperty('--cols',cols)
+  bins.forEach(({qty,min},i)=>{
+    const a=shiftDay(start,i*step),b=shiftDay(start,Math.min(n-1,(i+1)*step-1))
+    const btn=element('button'),bar=element('i')
+    btn.title=(a===b?a:a+L(' 至 ')+b)+' · '+perSession(qty)+' · '+min+L(' 分钟')
+    btn.setAttribute('aria-label',btn.title)
+    btn.className=!qty?'empty':qty===peak?'peak':''
+    bar.style.height=(qty?Math.max(3,(compact?52:72)*qty/peak):2)+'px'
+    btn.onclick=()=>{
+      if(a===b)showDay(a)
+      else{$('rangeStart').value=a;$('rangeEnd').value=b;setScope('custom')}
+    }
+    btn.append(element('b',qty),bar,element('span',compact&&sameMonth?Number(a.slice(8)):shortDate(a),'stamp'))
+    bars.append(btn)
+  })
+}
+function renderChoices(){
+  choices.replaceChildren()
+  for(const n of state.names){
+    const b=element('button',n)
+    b.onclick=()=>{selected=n;newName.value='';if(switching)applyChoice();else highlight()}
+    choices.append(b)
+  }
+  highlight()
+}
+function highlight(){
+  const query=newName.value.trim()
+  for(const b of choices.children){
+    b.hidden=switching&&!!query&&!b.textContent.toLowerCase().includes(query.toLowerCase())
+    const active=!newName.value.trim()&&b.textContent===selected
+    b.className=active?'on':''
+    b.setAttribute('aria-pressed',String(active))
+  }
+  $('pickerHistory').textContent=L('查看「')+selected+L('」的历史')
+  $('pickerHistory').hidden=!!query
+  saveBtn.hidden=switching&&!query
+  if(switching){
+    saveBtn.textContent=state.names.includes(query)?L('切换名字'):L('添加并切换')
+    choices.scrollTop=0
+  }
+}
+let dragCancel=null
+function startOrder(){
+  const list=$('orderList'),panel=$('orderPanel')
+  list.replaceChildren()
+  const refresh=()=>{
+    for(const row of list.children){
+      const [up,down,top]=row.querySelectorAll('button')
+      up.disabled=top.disabled=row===list.firstElementChild
+      down.disabled=row===list.lastElementChild
+    }
+  }
+  for(const name of state.names){
+    const row=element('div',null,'orderItem'),grip=element('span',null,'grip')
+    row.dataset.name=name
+    row.append(grip,element('span',name))
+    for(const [text,label,delta] of [['↑',L('上移'),-1],['↓',L('下移'),1],[L('置顶'),L('置顶'),0]]){
+      const btn=element('button',text)
+      btn.setAttribute('aria-label',label+' '+name)
+      btn.onclick=()=>{
+        if(dragCancel)return
+        if(delta===0)list.prepend(row)
+        else if(delta<0)row.previousElementSibling?.before(row)
+        else row.nextElementSibling?.after(row)
+        refresh()
+        row.scrollIntoView({block:'nearest'})
+        if(!btn.disabled)btn.focus({preventScroll:true})
+      }
+      row.append(btn)
+    }
+    grip.onpointerdown=e=>{
+      if(dragCancel||!e.isPrimary||e.button!==0)return
+      e.preventDefault()
+      const anchor=row.nextSibling,id=e.pointerId,offset=e.clientY-row.getBoundingClientRect().top
+      let y=e.clientY,raf
+      grip.setPointerCapture(id)
+      row.classList.add('moving')
+      function move(){
+        const box=list.getBoundingClientRect()
+        if(y<box.top+32)list.scrollTop-=Math.min(12,(box.top+32-y)/3)
+        else if(y>box.bottom-32)list.scrollTop+=Math.min(12,(y-box.bottom+32)/3)
+        const mid=y-offset+row.offsetHeight/2
+        // Only move siblings so the handle keeps pointer capture on touch screens.
+        let other
+        while((other=row.previousElementSibling)&&mid<other.getBoundingClientRect().top+other.offsetHeight/2)row.after(other)
+        while((other=row.nextElementSibling)&&mid>other.getBoundingClientRect().top+other.offsetHeight/2)row.before(other)
+        const top=Math.max(0,Math.min(box.height-row.offsetHeight,y-offset-box.top))
+        row.style.transform='translateY('+(top-row.offsetTop+list.scrollTop)+'px)'
+        raf=requestAnimationFrame(move)
+      }
+      function finish(cancel){
+        if(!dragCancel)return
+        cancelAnimationFrame(raf)
+        grip.onpointermove=grip.onpointerup=grip.onpointercancel=grip.onlostpointercapture=null
+        if(grip.hasPointerCapture(id))grip.releasePointerCapture(id)
+        if(cancel)list.insertBefore(row,anchor)
+        row.style.transform='';row.classList.remove('moving')
+        dragCancel=null;refresh()
+      }
+      grip.onpointermove=ev=>{if(ev.pointerId===id)y=ev.clientY}
+      dragCancel=grip.onpointercancel=grip.onlostpointercapture=()=>finish(true)
+      grip.onpointerup=ev=>{if(ev.pointerId===id){y=ev.clientY;cancelAnimationFrame(raf);move();finish(false)}}
+      move()
+    }
+    list.append(row)
+  }
+  panel.onclose=()=>{dragCancel?.();list.replaceChildren()}
+  refresh();panel.showModal();list.scrollTop=0
+}
+function commitOrder(){
+  if(dragCancel)return
+  const names=Array.from($('orderList').children,r=>r.dataset.name)
+  if(names.length!==state.names.length||!state.names.every(n=>names.includes(n))){
+    alert(L('名字列表已更新，请重新排序。'));$('orderPanel').close();renderChoices();return
+  }
+  const updated={...state,names,colorNames:state.colorNames||state.names}
+  try{localStorage.setItem(key,JSON.stringify(updated))}catch{alert(L('本地保存失败，请先导出备份。'));return}
+  state=updated
+  $('orderPanel').close();renderChoices();choices.scrollTop=0;stats()
+}
+function taskLink(name){
+  const link=element('button',name,'taskLink')
+  link.setAttribute('aria-label',L('查看「')+name+L('」的历史'))
+  link.onclick=()=>openHistory(name,periodFor(scope,date.value)[1])
+  return link
+}
+let historyTask='',historySpan=7
+function openHistory(name,until=day()){
+  historyTask=name
+  $('historyName').textContent=name
+  $('historyEnd').max=day()
+  $('historyEnd').value=until>day()?day():until
+  drawHistory(7)
+  $('taskHistory').showModal()
+  $('historyBody').scrollTop=0
+}
+function drawHistory(span=historySpan){
+  historySpan=span
+  const input=$('historyEnd'),body=$('historyBody'),today=day()
+  input.max=today
+  if(!input.value||input.value>today)input.value=today
+  const end=input.value,start=shiftDay(end,1-span)
+  $('historyStart').textContent=start.replaceAll('-','/')+L(' 至')
+  for(const [i,b] of [...$('historyTabs').children].entries()){
+    const yes=span===[7,30,365][i]
+    b.classList.toggle('on',yes);b.setAttribute('aria-pressed',String(yes))
+  }
+  const rows=state.records.filter(r=>r.name===historyTask)
+  const {days,qty,sum}=collect(rows,start,end)
+  body.replaceChildren();body.scrollTop=0
+  $('historyTotals').replaceChildren()
+  for(const [val,label] of [[days.size,L('有记录的天数')],[qty,L('番茄数')],[sum,L('专注分钟')]]){
+    const metric=element('span')
+    metric.append(element('strong',val),label)
+    $('historyTotals').append(metric)
+  }
+  $('historyTip').hidden=!qty
+  if(!qty){
+    body.append(element('p',L('这段时间没有「')+historyTask+L('」的记录。')))
+    const last=rows.reduce((d,r)=>r.day<=today&&r.day>d?r.day:d,'')
+    if(last){
+      const jump=element('button',L('查看最近一次 · ')+last)
+      jump.onclick=()=>{input.value=last;drawHistory()}
+      body.append(jump)
+    }
+    return
+  }
+  const months=[...new Set([...days.keys()].map(d=>d.slice(0,7)))].sort().reverse()
+  for(const ym of months){
+    const first=ym+'-01',next=asLocal(first)
+    next.setMonth(next.getMonth()+1,1)
+    const stop=shiftDay(day(next),-1)
+    const a=start>first?start:first,b=end<stop?end:stop
+    const box=element('div',null,'historyMonth'),title=element('h3',english?enPeriod('month',first,first):ym.slice(0,4)+' 年 '+Number(ym.slice(5))+' 月')
+    const grid=element('div',null,'weekGrid'),detail=element('div',null,'histDetail')
+    detail.hidden=true
+    for(const w of (english?['Mo','Tu','We','Th','Fr','Sa','Su']:'一二三四五六日'))grid.append(element('small',w))
+    let num=0,hits=0
+    for(let d=a;d<=b;d=shiftDay(d,1)){
+      const entry=days.get(d),cell=element(entry?'button':'span',Number(d.slice(8)))
+      if(d===a)cell.style.gridColumnStart=1+(asLocal(d).getDay()+6)%7
+      grid.append(cell)
+      if(!entry)continue
+      const amount=entry.rows.length
+      hits++;num+=amount
+      const desc=d+' · '+perSession(amount)+' · '+entry.min+L(' 分钟')
+      cell.append(element('b',amount+L('个')))
+      cell.setAttribute('aria-label',desc)
+      cell.setAttribute('aria-pressed','false')
+      cell.onclick=()=>{
+        const was=cell.getAttribute('aria-pressed')==='true'
+        for(const btn of body.querySelectorAll('[aria-pressed="true"]'))btn.setAttribute('aria-pressed','false')
+        for(const info of body.querySelectorAll('.histDetail'))info.hidden=true
+        if(was)return
+        cell.setAttribute('aria-pressed','true')
+        detail.replaceChildren(element('strong',desc))
+        for(const r of [...entry.rows].sort((r,s)=>(r.time||'99').localeCompare(s.time||'99'))){
+          const t=timeInfo(r)
+          const clock=t?(t.start<0?L('前日 '):'')+(t.approx?L('约 '):'')+minuteText(t.start)+' – '+minuteText(t.end):L('未记录时间')
+          detail.append(element('div',clock+' · '+r.min+L(' 分钟')))
+        }
+        detail.hidden=false
+        const dy=detail.getBoundingClientRect().bottom-body.getBoundingClientRect().bottom
+        if(dy>0)body.scrollTop+=Math.min(dy+4,detail.getBoundingClientRect().top-body.getBoundingClientRect().top)
+      }
+    }
+    title.append(element('small',english?hits+(hits===1?' day · ':' days · ')+perSession(num):hits+L(' 天 · ')+num+L(' 个')))
+    box.append(title,grid,detail);body.append(box)
+  }
+  body.scrollTop=0
+}
+let switching=false,editDuration=false
+function pickerContext(){
+  if(!switching)return
+  const next=!!state.mode||!active()
+  const title=next?L('选择下个番茄名字'):L('切换番茄名字')
+  if(titleText.textContent!==title)titleText.textContent=title
+  const tip=next?L('点名字直接切换，下个番茄生效。'):L('点名字立即切换，计时不中断。')
+  if($('switchTip').textContent!==tip)$('switchTip').textContent=tip
+}
+function choose(m){
+  settle(Date.now())
+  manual=m
+  switching=!m&&!!(active()||state.mode)
+  editDuration=!m&&!switching&&series()===1
+  picker.classList.toggle('switching',switching)
+  $('switchTip').hidden=!switching
+  $('finishField').hidden=!m
+  $('manualFinish').value=''
+  selected=state.name
+  newName.value=''
+  newName.placeholder=switching?L('搜索或输入新名字'):L('＋ 输入新名字，如修改论文')
+  minutes.value=m?state.duration:focusMinutes()
+  $('minutesLabel').hidden=!(m||editDuration)
+  when.max=day()
+  const [firstDay,finalDay]=periodFor(scope,date.value)
+  when.value=scope==='day'?date.value:finalDay&&firstDay<=finalDay&&finalDay<day()?finalDay:day()
+  dayLabel.hidden=!m
+  titleText.textContent=m?L('补记番茄'):L('选择番茄名字')
+  saveBtn.textContent=m?L('添加完成记录'):L('确认选择')
+  pickerContext()
+  renderChoices()
+  picker.showModal()
+  picker.scrollTop=choices.scrollTop=0
+}
+newName.addEventListener('keydown',e=>{
+  if(e.key==='Enter'&&!e.isComposing&&e.keyCode!==229&&switching&&newName.value.trim()){
+    e.preventDefault()
+    applyChoice()
+  }
+})
+function applyChoice(){
+  if(!picker.open)return
+  // A completed interval always retains the name in force at its deadline.
+  settle(Date.now())
+  const name=newName.value.trim()||selected,min=+minutes.value
+  if(!name)return
+  if((manual||editDuration)&&(!Number.isInteger(min)||min<1||min>180)||
+    manual&&(!when.value||when.value>day()))return alert(L('请选择有效日期和 1–180 分钟的整数时长'))
+  if(!state.names.includes(name)){state.names.push(name);if(state.colorNames)state.colorNames.push(name)}
+  if(manual){
+    const entry={name,min,day:when.value,manual:true},time=$('manualFinish').value
+    if(validClock(time))Object.assign(entry,{time,fromMinute:toMinutes(time)-min})
+    state.records.push(entry);date.value=when.value
+    if(scope==='custom'&&(when.value<$('rangeStart').value||when.value>$('rangeEnd').value))scope='day'
+  }else{
+    state.name=name
+    if(editDuration&&!active()&&!state.mode&&series()===1)state.duration=min
+  }
+  save();picker.close()
+  if(manual)stats()
+  tick()
+}
+// Existing installations have no series field. 0 means no round limit.
+function series(){return state.series??1}
+function focusMinutes(){return series()===1?state.duration:25}
+function completed(){return state.done||0}
+// The running clock has its own length. A new plan only changes the stopping boundary.
+function currentMinutes(){return state.roundMin??focusMinutes()}
+function stopAt(){return series()===0?Infinity:(state.goal??series())}
+function resetPlan(){
+  state.goal=null;state.roundMin=null;state.after=null;state.sessionMinutes=0
+}
+function active(){return !!(state.left||state.end)}
+function clearTimer(){
+  resetPlan()
+  state.breaks=[];state.pauseAt=0
+  state.start=state.end=state.left=state.done=0
+}
+function tapClock(){
+  settle(Date.now())
+  if(!state.mode&&active())return stopTimer()
+  // A rest may have an explicitly queued focus plan. Otherwise start a single.
+  const plan=state.mode?(state.after?.mode===0?state.after.series:1):series()
+  clearTimer()
+  state.mode=0;state.series=plan
+  toggle()
+}
+// Only the drawing outlives the stopped timer. No pending countdown is stored.
+let rewindId=0
+function cancelRewind(){
+  if(!rewindId)return
+  cancelAnimationFrame(rewindId)
+  rewindId=0
+  $('period').replaceChildren()
+}
+function retractPeriod(){
+  if(typeof requestAnimationFrame!=='function'||matchMedia('(prefers-reduced-motion: reduce)').matches)return
+  const group=$('period')
+  const arcs=[...group.querySelectorAll('[data-lane]')].map(el=>{
+    const [len,circ]=el.getAttribute('stroke-dasharray').split(' ').map(Number)
+    return {el,len,circ,lane:Number(el.dataset.lane),r:Number(el.getAttribute('r'))}
+  })
+  if(!arcs.length)return
+  const dot=group.querySelector('circle:not([data-lane])'),tip=group.querySelector('rect')
+  if(!dot||!tip)return
+  const turns=Math.max(...arcs.map(a=>a.lane+a.len/a.circ))
+  const radii=arcs.reduce((rs,a)=>{rs[a.lane]=a.r;return rs},[])
+  const startAngle=dialAngle(state.start)
+  const size=Number(tip.getAttribute('width'))/2
+  const ms=1100+300*(radii.length-1)
+  let startTime
+  function draw(now){
+    if(active()||group!==$('period')||!tip.isConnected){cancelRewind();return}
+    startTime??=now
+    const t=Math.min(1,(now-startTime)/ms)
+    if(t>=1){cancelRewind();return}
+    const remain=turns*(1-t*t*(3-2*t))
+    for(const a of arcs){
+      const len=Math.max(0,Math.min(a.len,(remain-a.lane)*a.circ))
+      a.el.setAttribute('stroke-dasharray',len+' '+a.circ)
+    }
+    const lane=Math.min(radii.length-1,Math.floor(remain))
+    const [x,y]=xy(radii[lane],startAngle+remain*360)
+    tip.setAttribute('x',x-size)
+    tip.setAttribute('y',y-size)
+    tip.setAttribute('opacity',Math.min(1,remain*55,(1-t)*6))
+    dot.setAttribute('opacity',Math.min(1,(1-t)*8))
+  }
+  function frame(now){
+    draw(now)
+    if(rewindId)rewindId=requestAnimationFrame(frame)
+  }
+  rewindId=requestAnimationFrame(frame)
+}
+function stopTimer(){
+  settle(Date.now())
+  if(!active())return tick()
+  const text=state.mode?L('结束这次休息？'):L('要结束当前番茄吗？未完成的部分不计入统计。')+(completed()?L('已完成的 ')+completed()+L(' 个番茄会保留。'):'')
+  const boundary=state.end
+  if(!confirm(text))return tick()
+  // The user may have waited past the deadline while the prompt was open.
+  if(boundary&&boundary<=Date.now())return tick()
+  if(!state.mode)retractPeriod()
+  clearTimer()
+  save();tick()
+}
+function mode(i,limit=series()){
+  const now=Date.now()
+  settle(now)
+  if(!active()){
+    clearTimer()
+    state.mode=i;state.series=limit
+  }else if(!state.mode&&!i){
+    state.after=null
+    if(limit!==series()){
+      state.roundMin=currentMinutes()
+      state.goal=limit===0?null:completed()+limit
+      state.series=limit
+    }
+  }else if(state.mode&&i){
+    state.after=null
+    if(i!==state.mode){
+      // Switching break length keeps elapsed time, never creates a focus record.
+      const left=(state.end?state.end-now:state.left)+(breakMinutes(i)-breakMinutes(state.mode))*60000
+      state.mode=i
+      if(left<=0){clearTimer();state.mode=0}
+      else if(state.end)state.end=now+left
+      else state.left=left
+    }
+  }else{
+    // Crossing between focus and rest schedules the next kind at this round's end.
+    const old=state.after
+    state.after=old&&old.mode===i&&old.series===limit?null:{mode:i,series:limit}
+  }
+  save();tick()
+}
+function toggle(){try{audioCtx??=new AudioContext();audioCtx.resume()}catch{}
+const now=Date.now()
+if(state.end){
+  if(state.end<=now){settle(now);if(!state.end)return tick()}
+  state.pauseAt=now
+  state.left=state.end-now
+  state.end=0
+}else{
+  if(!state.left){
+    resetPlan()
+    state.start=now;state.done=0;state.breaks=[]
+    if(!state.mode)state.roundMin=focusMinutes()
+  }
+  else if(state.pauseAt){(state.breaks??=[]).push([state.pauseAt,now])}
+  state.pauseAt=0
+  state.end=now+(state.left||duration())
+  state.left=0
+}
+save();tick()}
+function breakMinutes(mode){return mode===2?10:5}
+function duration(){return (state.mode?breakMinutes(state.mode):currentMinutes())*60000}
+// Clock positions are local time. One trip around the outer track is one hour.
+const HOUR=3600000
+function xy(r,deg){
+  let a=deg*Math.PI/180
+  return [r*Math.sin(a),-r*Math.cos(a)]
+}
+function clockLabel(time){
+  const d=new Date(time)
+  return pad(d.getHours())+':'+pad(d.getMinutes())
+}
+function dialAngle(t){
+  const d=new Date(t)
+  return (d.getMinutes()+d.getSeconds()/60+d.getMilliseconds()/60000)*6
+}
+let marks=''
+for(let k=0;k<60;k++){
+  const major=k%5===0,quarter=k%15===0
+  marks+='<line y1="-128" y2="'+(quarter?-114:major?-118:-124)+'" transform="rotate('+6*k+')" stroke="'+(major?'#24463c':'#bdc8bd')+'" stroke-width="'+(quarter?5:major?3:1.5)+'" stroke-linecap="round"/>'
+  if(major){
+    const [x,y]=xy(101,6*k)
+    marks+='<text class="'+(quarter?'':'minor')+'" x="'+x+'" y="'+(y+5)+'">'+(k/5||12)+'</text>'
+  }
+}
+$('dialMarks').innerHTML=marks
+// Preserve a session already running when upgrading from the digital timer.
+if((state.end||state.left)&&!state.start){
+  state.start=(state.end||Date.now()+state.left)-duration()
+  save()
+}
+let lastFrame=''
+function renderClock(now){
+  const frame=[Math.floor(now/1000),state.mode,state.start,state.left,state.end].join('/')
+  if(lastFrame===frame)return
+  lastFrame=frame
+  const angle=dialAngle(now)
+  $('hourHand').setAttribute('transform','rotate('+((new Date(now).getHours()%12)*30+angle/12)+')')
+  $('minuteHand').setAttribute('transform','rotate('+angle+')')
+  $('ring').classList.toggle('rest',!!state.mode)
+  $('readout').classList.toggle('rest',!!state.mode)
+  $('readout').classList.toggle('idle',!state.end&&!state.left)
+  $('face').setAttribute('aria-label',L('当地时间 ')+clockLabel(now))
+  if(!active()){if(!rewindId)$('period').replaceChildren();return}
+  cancelRewind()
+  const start=state.start,end=state.end||now+state.left
+  const a=dialAngle(start),b=dialAngle(end)
+  const overnight=day(new Date(start))!==day(new Date(end))
+  $('fromTime').textContent=clockLabel(start)
+  $('untilTime').textContent=clockLabel(end)
+  $('untilLabel').textContent=(overnight?L('次日'):'')+(state.left?L('预计'):L('结束'))
+  $('face').setAttribute('aria-label',L('当地时间 ')+clockLabel(now)+L('，开始 ')+clockLabel(start)+L('，预计结束 ')+clockLabel(end))
+  // For long timers show successive hours as separate, concentric lanes.
+  let span=Math.max(0,end-start),elapsed=Math.max(0,now-start)
+  if(span>3*HOUR){const drop=Math.ceil((span-3*HOUR)/HOUR)*HOUR;span-=drop;elapsed-=drop}
+  const lanes=Math.max(1,Math.ceil(span/HOUR)),pitch=24/lanes
+  const radius=i=>158-(i+0.5)*pitch
+  let html=''
+  function stroke(i,len,color){
+    if(len<=0)return ''
+    const r=radius(i),c=2*Math.PI*r
+    return '<circle data-lane="'+i+'" r="'+r+'" fill="none" stroke="'+color+'" stroke-width="'+(pitch-(lanes>1?1:0))+'" stroke-dasharray="'+(c*Math.min(1,len/HOUR))+' '+c+'" transform="rotate('+(a-90)+')"/>'
+  }
+  for(let i=0;i<lanes;i++){
+    html+=stroke(i,span-i*HOUR,'var(--light)')
+    html+=stroke(i,Math.min(span,elapsed)-i*HOUR,'var(--accent)')
+  }
+  const [x,y]=xy(radius(0),a),[u,v]=xy(radius(lanes-1),b)
+  // A full hour puts both markers at the same minute. Nest them visibly.
+  const coincident=lanes===1 && Math.hypot(x-u,y-v)<19
+  const size=lanes===1?8.5:4.5
+  const endSize=coincident?4:size
+  html+='<circle cx="'+x+'" cy="'+y+'" r="'+size+'" fill="var(--accent)" stroke="white" stroke-width="2"/>'
+  html+='<rect x="'+(u-endSize)+'" y="'+(v-endSize)+'" width="'+2*endSize+'" height="'+2*endSize+'" rx="2.5" fill="#193f36" stroke="white" stroke-width="1.2"/>'
+  $('period').innerHTML=html
+}
+// Use each scheduled boundary, never the wake-up time, for the record
+// and the next start. Commit the records and cursor in one storage write.
+function settle(now){
+  if(!state.end||state.end>now)return
+  while(state.end&&state.end<=now){
+    const boundary=state.end,nextPlan=state.after
+    if(!state.mode){
+      const d=new Date(boundary),min=currentMinutes()
+      const localMinutes=ms=>{
+        const v=new Date(ms)
+        return Math.round((Date.UTC(v.getFullYear(),v.getMonth(),v.getDate())-Date.UTC(d.getFullYear(),d.getMonth(),d.getDate()))/86400000)*1440+v.getHours()*60+v.getMinutes()
+      }
+      const pauses=(state.breaks||[]).map(pair=>pair.map(localMinutes))
+      state.records.push({name:state.name,min,day:day(d),time:clockLabel(d),series:series(),fromMinute:localMinutes(state.start),pauses})
+      state.sessionMinutes=(state.sessionMinutes??completed()*25)+min
+      state.done=completed()+1
+    }
+    state.left=0;state.breaks=[];state.pauseAt=0
+    if(nextPlan){
+      clearTimer()
+      state.mode=nextPlan.mode;state.series=nextPlan.series
+      state.start=boundary
+      if(!state.mode)state.roundMin=focusMinutes()
+      state.end=boundary+duration()
+    }else if(state.mode){
+      clearTimer()
+      state.mode=0
+    }else if(completed()>=stopAt()){
+      // Anchor the break to the finish time, including on resume after screen lock.
+      state.mode=series()===2?2:1
+      state.goal=null;state.roundMin=null
+      state.start=boundary
+      state.end=boundary+duration()
+    }else{
+      state.roundMin=focusMinutes()
+      state.start=boundary
+      state.end=boundary+duration()
+    }
+  }
+  save();stats()
+  if(audioCtx){
+    try{
+      let o=audioCtx.createOscillator(),g=audioCtx.createGain()
+      o.frequency.value=785;g.gain.value=.2
+      g.gain.exponentialRampToValueAtTime(.001,audioCtx.currentTime+1)
+      o.connect(g).connect(audioCtx.destination);o.start();o.stop(audioCtx.currentTime+1)
+    }catch{}
+  }
+}
+function updatePhase(){
+  const phase=active()?(state.mode?'rest':'focus'):'idle'
+  const root=document.documentElement
+  if(root.dataset.phase===phase)return
+  root.dataset.phase=phase
+  $('phaseColor').content=getComputedStyle(root).getPropertyValue('--page').trim()
+}
+function tick(){
+  const now=Date.now()
+  if(last!==day()){if(date.value===last)date.value=day();last=day();stats()}
+  settle(now)
+  const ms=state.end?state.end-now:state.left||duration(),s=Math.ceil(ms/1000)
+  clock.textContent=pad(Math.floor(s/60))+':'+pad(s%60)
+  updatePhase()
+  renderClock(now)
+  const limit=series(),multi=!state.mode&&limit!==1
+  const index=state.mode?state.mode+2:limit===1?0:limit===2?1:2
+  const after=state.after
+  const action=!state.mode&&active()?L('结束当前番茄'):state.mode&&active()?L('跳过休息，开始番茄'):L('开始番茄')
+  $('ring').setAttribute('aria-label',L('点击表盘')+action)
+  $('ring').title=action
+  const queuedIndex=!after?-1:after.mode?after.mode+2:after.series===1?0:after.series===2?1:2
+  document.querySelectorAll('nav button').forEach((b,i)=>{
+    b.className=i===index?'on':i===queuedIndex?'queued':''
+    b.setAttribute('aria-pressed',String(i===index))
+  })
+  task.classList.toggle('live',!!(active()||state.mode))
+  const taskText=(state.mode?L('下一项 · '):'')+state.name
+  if($('taskLabel').textContent!==taskText){
+    $('taskLabel').textContent=taskText
+    task.title=taskText
+    task.setAttribute('aria-label',taskText+L('，切换番茄名字'))
+  }
+  if(picker.open)pickerContext()
+  const type=english?(state.mode?'break':'focus'):state.mode?L('休息'):L('专注')
+  const goText=state.end?L('Ⅱ  暂停'):state.left?L('▶  继续'):L('▶  开始')+type
+  if(go.textContent!==goText){
+    const textNode=go.firstChild
+    if(textNode?.nodeType===3)textNode.nodeValue=goText
+    else go.prepend(document.createTextNode(goText))
+  }
+  const resetButton=$('reset')
+  resetButton.classList.toggle('running',active())
+  const resetButtonText=active()?L('结束'):'↻'
+  if(resetButton.textContent!==resetButtonText){
+    const textNode=resetButton.firstChild
+    if(textNode?.nodeType===3)textNode.nodeValue=resetButtonText
+    else resetButton.prepend(document.createTextNode(resetButtonText))
+  }
+  resetButton.setAttribute('aria-label',active()?L('结束计时'):L('重置计时'))
+  const round=completed()+1
+  statusText.textContent=english?(state.left?'Paused':state.end?(state.mode?'On break':'Focusing'):(state.mode?'Ready for break':'Ready')):state.left?L('已暂停'):state.end?type+'中':'准备'+type
+  let note=''
+  if(after){
+    const nextLabel=[L('单番茄'),L('双番茄'),L('无限番茄'),L('短休息'),L('长休息')][queuedIndex]
+    note=L('本轮后接<strong>')+nextLabel+L('</strong> · 再点取消')
+  }else if(multi){
+    if(active()){
+      const position=limit===2?(3-(stopAt()-completed()))+' / 2':round
+      note=L('<strong>第 ')+position+L(' 个</strong> · 已完成 ')+completed()+L(' 个')
+    }else{
+      note=limit===2?L('连续 2 × 25 分钟，之后休息 10 分钟'):L('每 25 分钟记 1 个，直到手动结束')
+    }
+  }else if(!state.mode&&active()&&completed()){
+    note=L('<strong>本轮后结束</strong> · 已完成 ')+completed()+L(' 个')
+  }else if(state.mode&&completed()>=2){
+    note=L('<strong>已完成 ')+completed()+L(' 个</strong> · 共 ')+(state.sessionMinutes??completed()*25)+L(' 分钟')
+  }
+  if($('seriesNote').innerHTML!==note)$('seriesNote').innerHTML=note
+}
+function exportData(){settle(Date.now());let a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify({names:state.names,records:state.records})],{type:'application/json'}));a.download=L('番茄-')+day()+'.json';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),60000)}
+async function restore(input){try{let v=JSON.parse(await input.files[0].text());if(!Array.isArray(v.names)||!v.names.length||!v.names.every(n=>typeof n==='string'&&n.trim())||!Array.isArray(v.records)||!v.records.every(r=>v.names.includes(r.name)&&Number.isInteger(r.min)&&r.min>0&&r.min<=180&&/^\d{4}-\d\d-\d\d$/.test(r.day)&&(!r.time||typeof r.time==='string')))throw Error()
+if(confirm(L('用备份中的 ')+v.records.length+L(' 条记录覆盖当前数据并重置计时？'))){clearTimer();Object.assign(state,{names:v.names,colorNames:undefined,name:v.names[0],records:v.records,series:1,done:0,start:0,end:0,left:0,mode:0});save();location.reload()}}catch{alert(L('无法读取备份'))}input.value=''}
+window.onstorage=e=>{if(e.key===key&&e.newValue){state=JSON.parse(e.newValue);stats();tick()}}
+stats();tick();setInterval(tick,500)
+function resumePage(){
+  if(document.hidden)return
+  const latest=localStorage.getItem(key)
+  if(latest){state=JSON.parse(latest);stats()}
+  tick()
+}
+document.onvisibilitychange=resumePage
+window.onpageshow=e=>{
+  resumePage()
+}
+;(()=>{
+  const button=$('updateApp'),info=$('cacheInfo'),sw=navigator.serviceWorker
+  const version=document.querySelector('meta[name=yike-version]').content
+  if(!sw||!window.isSecureContext){
+    info.textContent=L('此环境不支持离线缓存，请在 HTTPS 下打开。')
+    button.disabled=true
+    return
+  }
+  const scope=new URL('./',location.href).href,script=scope+'sw.js'
+  let ready=false,newer=false
+  const say=text=>{info.textContent=text}
+  const ask=()=>{
+    if(sw.controller?.scriptURL===script)sw.controller.postMessage('version')
+  }
+  sw.addEventListener('controllerchange',ask)
+  sw.addEventListener('message',event=>{
+    if(event.source!==sw.controller||!event.data?.yikeVersion)return
+    ready=true
+    newer=event.data.yikeVersion!==version
+    if(newer){
+      say(L('新版已就绪，重新打开即可使用。'))
+      button.textContent=L('打开新版')
+    }else if(!button.disabled)say(L('离线缓存已就绪，可断网使用。'))
+  })
+  async function setup(){
+    const reg=await sw.getRegistration(scope)
+    if(reg?.scope===scope&&reg.active?.scriptURL===script){
+      ask()
+      return reg
+    }
+    const installed=await sw.register(script,{scope})
+    const worker=installed.installing
+    worker?.addEventListener('statechange',()=>{
+      if(worker.state==='redundant'&&!ready)say(L('离线缓存未完成，请联网后重试。'))
+    })
+    sw.ready.then(ask)
+    return installed
+  }
+  setup().catch(()=>say(L('未能启用离线缓存，请联网后重试。')))
+  button.onclick=async()=>{
+    if(newer){location.reload();return}
+    button.disabled=true
+    say(L('正在检查更新…'))
+    try{
+      let reg=await sw.getRegistration(scope)
+      if(reg?.scope!==scope||!reg.active)reg=await setup()
+      else await reg.update()
+      const next=reg.installing||reg.waiting
+      if(next){
+        say(L('正在缓存新版…'))
+        next.addEventListener('statechange',()=>{
+          if(next.state==='redundant')say(L('更新未完成，请稍后再试。'))
+          if(next.state==='activated')ask()
+        })
+      }else if(!newer)say(ready?L('已是最新版本，离线缓存已就绪。'):L('检查完成，请重新打开确认离线状态。'))
+    }catch{say(L('无法检查更新，请确认网络连接。'))}
+    finally{button.disabled=false}
+  }
+})()
+
+// The screen lock is per document. Store the preference independently of timer records.
+const wakeButton=$('wakeButton'),wakeLabel=$('wakeLabel'),wakeKey='yike.keepAwake'
+let wantWake=localStorage.getItem(wakeKey)!=='off'
+let held=null,pending=false,pageVisible=true
+const supported=typeof navigator.wakeLock?.request==='function'
+function showWake(text,tip,on=false){
+  wakeLabel.textContent=text
+  wakeButton.classList.toggle('lit',on)
+  wakeButton.title=tip
+  wakeButton.setAttribute('aria-label',text+(english?', ':'，')+tip)
+}
+function canWake(){
+  return wantWake && pageVisible && document.visibilityState==='visible'
+}
+function releaseScreen(){
+  const old=held
+  held=null
+  if(old&&!old.released)old.release().catch(()=>{})
+}
+async function syncScreen(){
+  if(!supported){
+    showWake(L('不支持常亮'),L('点按查看说明'))
+    return
+  }
+  if(!canWake()){
+    releaseScreen()
+    showWake(wantWake?L('等待常亮'):L('开启常亮'),wantWake?L('回到页面后自动申请'):L('点按保持屏幕常亮'))
+    return
+  }
+  if(pending||(held&&!held.released))return
+  pending=true
+  showWake(L('申请中'),L('正在申请常亮'))
+  try{
+    const lock=await navigator.wakeLock.request('screen')
+    if(!canWake()){await lock.release();return}
+    if(lock.released)throw Error('released')
+    held=lock
+    lock.addEventListener('release',()=>{
+      if(held!==lock)return
+      held=null
+      if(canWake())showWake(L('重试常亮'),L('系统已停止常亮，点按重试'))
+    },{once:true})
+    showWake(L('已常亮'),L('点按关闭常亮'),true)
+  }catch{
+    if(canWake())showWake(L('重试常亮'),L('系统未允许常亮，点按重试'))
+  }finally{pending=false}
+}
+wakeButton.onclick=async()=>{
+  if(!supported)return alert(L('当前浏览器不支持屏幕常亮。请用新版 Safari 打开。如果从 iPhone 主屏幕启动，请使用 iOS 18.4 或更新版本。'))
+  if(pending)return
+  wantWake=!(held&&!held.released)
+  try{localStorage.setItem(wakeKey,wantWake?'on':'off')}catch{}
+  await syncScreen()
+  if(canWake()&&!held&&!pending)alert(L('系统暂未允许屏幕常亮。请检查低电量模式或电池电量，再点「重试常亮」。'))
+}
+document.addEventListener('visibilitychange',syncScreen)
+window.addEventListener('pageshow',()=>{pageVisible=true;syncScreen()})
+window.addEventListener('pagehide',()=>{pageVisible=false;syncScreen()})
+window.addEventListener('focus',syncScreen)
+window.addEventListener('storage',e=>{
+  if(e.key===wakeKey){wantWake=e.newValue!=='off';syncScreen()}
+})
+for(const id of ['go','ring'])$(id).addEventListener('click',()=>{if(canWake())syncScreen()})
+syncScreen()
+// Only a user's tap activates the iOS switch. Never synthesize clicks for timers.
+;(()=>{
+  const key='yike.tapFeedback',pref=$('feedbackOn'),test=$('feedbackTest')
+  const ios=/iPhone|iPad|iPod/.test(navigator.userAgent)||
+    (navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1)
+  const useSwitch=ios&&typeof navigator.vibrate!=='function'
+  const canPulse=typeof navigator.vibrate==='function'
+  const eligible='button:not([type="submit"]):not(.orderItem button)'
+  function decorate(btn){
+    if(!btn.matches(eligible)||btn.querySelector('.tickSurface'))return
+    const target=document.createElement('label')
+    target.className='tickSurface'
+    target.setAttribute('aria-hidden','true')
+    const control=document.createElement('input')
+    control.type='checkbox'
+    control.setAttribute('switch','')
+    control.tabIndex=-1
+    control.addEventListener('click',event=>event.stopPropagation())
+    target.append(control)
+    btn.dataset.tapTick=''
+    btn.append(target)
+  }
+  function scan(el){
+    if(el.nodeType!==1)return
+    if(el.matches('button'))decorate(el)
+    else if(!el.matches('.tickSurface'))el.querySelectorAll('button').forEach(decorate)
+  }
+  const watch=new MutationObserver(changes=>{
+    for(const change of changes){
+      if(change.target.matches('button'))decorate(change.target)
+      for(const child of change.addedNodes)if(child.nodeType===1)scan(child)
+    }
+  })
+  function configure(enabled){
+    pref.checked=enabled
+    test.disabled=!enabled
+    watch.disconnect()
+    if(enabled&&useSwitch){
+      scan(document.body)
+      watch.observe(document.body,{childList:true,subtree:true})
+    }else{
+      document.querySelectorAll('button[data-tap-tick]').forEach(b=>{
+        b.querySelector('.tickSurface')?.remove()
+        delete b.dataset.tapTick
+      })
+    }
+  }
+  if(canPulse){
+    document.addEventListener('click',e=>{
+      if(pref.checked&&e.isTrusted&&e.target.closest('button:enabled')){
+        try{navigator.vibrate(10)}catch{}
+      }
+    },true)
+  }
+  test.onclick=()=>{
+    $('feedbackHint').textContent=useSwitch?L('若没有感觉到轻震，当前 iOS 版本或系统设置可能不支持。'):
+      canPulse?L('已尝试轻震。实际效果取决于设备和系统设置。'):L('当前浏览器没有可用的触觉接口。')
+  }
+  pref.onchange=()=>{
+    configure(pref.checked)
+    $('feedbackHint').textContent=pref.checked?L('点击表盘和按钮时尝试轻震一次。'):L('点击轻震已关闭。')
+    try{localStorage.setItem(key,pref.checked?'on':'off')}catch{}
+  }
+  window.addEventListener('storage',e=>{if(e.key===key)configure(e.newValue!=='off')})
+  configure(localStorage.getItem(key)!=='off')
+})()
+</script></html>
