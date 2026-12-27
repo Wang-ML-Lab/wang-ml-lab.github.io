@@ -1,0 +1,1 @@
+{"name": "一刻番茄", "short_name": "一刻番茄", "start_url": "./", "display": "standalone", "background_color": "#F6EBD8", "theme_color": "#F6EBD8", "icons": [{"src": "icon.png", "sizes": "512x512", "type": "image/png"}], "scope": "./", "id": "./", "lang": "zh-CN"}
