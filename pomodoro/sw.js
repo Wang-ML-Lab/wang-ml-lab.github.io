@@ -1,4 +1,4 @@
-const scope=self.registration.scope, version='v21', prefix=scope+'yike-', key=prefix+version
+const scope=self.registration.scope, version='v22', prefix=scope+'yike-', key=prefix+version
 const files=['index.html','app.webmanifest','tomato.svg','icon.png'].map(path=>scope+path)
 self.oninstall=e=>e.waitUntil((async()=>{
   const cache=await caches.open(key)
