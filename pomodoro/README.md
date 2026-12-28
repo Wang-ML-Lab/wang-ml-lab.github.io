@@ -13,7 +13,7 @@ Yike is a browser-based Pomodoro timer with a daily timeline, weekly reports, an
 
 [![Play the Yike tour showing the timer, weekly report, and task calendar](yike-tour.png)](https://wang-ml-lab.github.io/pomodoro/yike-tour.mp4)
 
-[Watch the video (MP4)](https://wang-ml-lab.github.io/pomodoro/yike-tour.mp4) · Silent walkthrough with English captions and sample data.
+[Watch the video (MP4)](https://wang-ml-lab.github.io/pomodoro/yike-tour.mp4) · English narration and on-screen instructions with sample data.
 
 ## Quick start
 
