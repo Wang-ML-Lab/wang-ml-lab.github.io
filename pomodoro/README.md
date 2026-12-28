@@ -9,11 +9,11 @@ Yike is a browser-based Pomodoro timer with a daily timeline, weekly reports, an
 
 **On your iPhone**, open Camera, point it at the QR code, and tap the link that appears. If you’re already reading this on your phone, tap **Open Yike** above.
 
-## Watch the 24-second tour
+## Watch the 42-second tour
 
-[![Play the Yike tour showing the timer, weekly report, and task calendar](yike-tour.png)](https://wang-ml-lab.github.io/pomodoro/yike-tour.mp4)
+[![Play the Yike tour showing the timer, focus reports, and iPhone setup](yike-tour.png)](https://wang-ml-lab.github.io/pomodoro/yike-tour.mp4?v=42s)
 
-[Watch the video (MP4)](https://wang-ml-lab.github.io/pomodoro/yike-tour.mp4) · English narration and on-screen instructions with sample data.
+[Watch the video (MP4)](https://wang-ml-lab.github.io/pomodoro/yike-tour.mp4?v=42s) · English narration and on-screen instructions with sample data.
 
 ## Quick start
 
@@ -39,6 +39,8 @@ For example, the tour shows **four sessions totaling 100 minutes** in the daily 
 Yike opens in English by default. Go to **Settings → Language** to switch between English and Simplified Chinese.
 
 ## Add Yike to your iPhone Home Screen
+
+[Watch the iPhone setup at 0:24](https://wang-ml-lab.github.io/pomodoro/yike-tour.mp4?v=42s#t=24) · The animation highlights each tap in Safari. Menu positions may vary by iOS version.
 
 1. If the timer is already open in **Safari**, go to step 2. Otherwise, open **Safari** on your iPhone, enter [https://wang-ml-lab.github.io/pomodoro/](https://wang-ml-lab.github.io/pomodoro/) in the address bar, and tap **Go**. Wait until you see the timer.
 2. Tap **Share** (the square with an upward arrow). If the button is hidden, tap **Page Menu** or **More (•••)** near the address bar, then choose **Share**.
