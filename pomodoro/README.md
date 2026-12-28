@@ -1,8 +1,19 @@
 # Yike Pomodoro
 
-[**Open Yike**](https://wang-ml-lab.github.io/pomodoro/)
+Yike is a browser-based Pomodoro timer with a daily timeline, weekly reports, and a calendar for each task. It works offline after the first load and requires no account.
 
-Yike is a Pomodoro timer that runs in your browser. Open it online once and let it finish loading. You can then use it offline without an account.
+<p align="center">
+  <a href="https://wang-ml-lab.github.io/pomodoro/"><img src="yike-qr.png" width="205" height="205" alt="QR code to open Yike Pomodoro"></a><br>
+  <a href="https://wang-ml-lab.github.io/pomodoro/"><strong>Open Yike</strong></a> · <a href="#add-yike-to-your-iphone-home-screen">Install on iPhone</a>
+</p>
+
+**On your iPhone**, open Camera, point it at the QR code, and tap the link that appears. If you’re already reading this on your phone, tap **Open Yike** above.
+
+## Watch the 24-second tour
+
+[![Play the Yike tour showing the timer, weekly report, and task calendar](yike-tour.png)](https://wang-ml-lab.github.io/pomodoro/yike-tour.mp4)
+
+[Watch the video (MP4)](https://wang-ml-lab.github.io/pomodoro/yike-tour.mp4) · Silent walkthrough with English captions and sample data.
 
 ## Quick start
 
@@ -10,13 +21,26 @@ Yike is a Pomodoro timer that runs in your browser. Open it online once and let 
 2. Tap the clock to start a 25-minute focus session. You can switch tasks without interrupting the countdown.
 3. Review your focus timeline and totals by task for a day, week, month, or custom date range.
 
+## Explore your focus stats
+
+Scroll below the timer to see your completed Pomodoros and total focus minutes. Choose **Day**, **Week**, **Month**, or **Custom** to change the date range.
+
+| What do you want to know? | Where to look |
+| --- | --- |
+| When did I focus today? | In **Day**, tap a colored block on the timeline to see the task and session times. The list also shows gaps between sessions. |
+| Which day was busiest? | In **Week** or **Month**, compare daily Pomodoro counts. Tap a bar to open that day’s timeline. The report also shows active days and average focus minutes per day. |
+| Where did my time go? | **By task** shows session counts and minutes for each task. Expand **By mode** to compare timer modes and see manually logged sessions. |
+| How often did I work on one task? | Tap a task name under **By task**. Choose **7**, **30**, or **365 days** to see active days, session counts, and minutes. Tap a green calendar date for session times. |
+
+For example, the tour shows **four sessions totaling 100 minutes** in the daily timeline. The **Reading** calendar then shows **425 minutes across 16 active days** over the last 30 days.
+
 ## Change the language
 
 Yike opens in English by default. Go to **Settings → Language** to switch between English and Simplified Chinese.
 
 ## Add Yike to your iPhone Home Screen
 
-1. Open **Safari** on your iPhone. Tap the address bar, enter [https://wang-ml-lab.github.io/pomodoro/](https://wang-ml-lab.github.io/pomodoro/), and tap **Go**. Wait until you see the timer.
+1. If the timer is already open in **Safari**, go to step 2. Otherwise, open **Safari** on your iPhone, enter [https://wang-ml-lab.github.io/pomodoro/](https://wang-ml-lab.github.io/pomodoro/) in the address bar, and tap **Go**. Wait until you see the timer.
 2. Tap **Share** (the square with an upward arrow). If the button is hidden, tap **Page Menu** or **More (•••)** near the address bar, then choose **Share**.
 3. Scroll down and tap **Add to Home Screen**. If it’s missing, scroll to the bottom, tap **Edit Actions**, and tap the **+** next to **Add to Home Screen**. Tap **Done**, then select **Add to Home Screen**.
 4. Keep the suggested name or enter **Yike**. If you see **Open as Web App**, turn it on. Tap **Add**.
