@@ -43,8 +43,18 @@ jobs:
           printf '%s\n' "$KEY" | tr -d '\r' > "$d/key"
           printf 'pomodoro-vps %s\n' "$HOST_KEY" > "$d/hosts"
           unset KEY HOST_KEY
-          args=()
-          if [[ "$PREVIEW" == true ]]; then args+=(--dry-run); fi
-          rsync -rptci --chmod=D755,F644 --exclude='.*' "${args[@]}" \
-            -e "ssh -i $d/key -p $PORT -o BatchMode=yes -o IdentitiesOnly=yes -o HostKeyAlias=pomodoro-vps -o StrictHostKeyChecking=yes -o UserKnownHostsFile=$d/hosts" \
-            pomodoro/ "yikedeploy@$HOST:./"
+          mode=preview
+          if [[ "$PREVIEW" != true ]]; then mode=publish; fi
+          cd pomodoro
+          python3 - <<'PY' > "$d/bundle"
+          from pathlib import Path
+          import sys
+          for name in 'icon.png tomato.svg app.webmanifest index.html sw.js'.split():
+              p = Path(name)
+              if p.is_symlink() or not p.is_file(): raise SystemExit(name)
+              data = p.read_bytes()
+              sys.stdout.buffer.write(len(data).to_bytes(4, 'big') + data)
+          PY
+          ssh -T -i "$d/key" -p "$PORT" -o BatchMode=yes -o IdentitiesOnly=yes \
+            -o HostKeyAlias=pomodoro-vps -o StrictHostKeyChecking=yes \
+            -o UserKnownHostsFile="$d/hosts" "yikedeploy@$HOST" "$mode" < "$d/bundle"
