@@ -38,7 +38,9 @@ header h1.title{font:600 23px system-ui;letter-spacing:-.6px;margin:0;color:whit
 #guide{font:14px/1.5 system-ui;color:#294760;padding:10px 0}
 #guide strong{color:#076d73}
 #top-controls .control .select::after{content:"▾";font:16px Arial;top:4px}
-#play-pause-button i:first-child{font-size:0;width:0;height:0;border-left:18px solid white;border-top:11px solid transparent;border-bottom:11px solid transparent;margin-left:2px}
+#play-pause-button .material-icons{position:absolute;top:50%;left:50%;margin:0;transform:translate(-50%,-50%);font-size:0;width:18px;height:22px;background:white}
+#play-pause-button i:first-child{margin-left:3px;clip-path:polygon(0 0,100% 50%,0 100%)}
+#play-pause-button i:nth-child(2){background:linear-gradient(to right,white 33%,transparent 33% 67%,white 67%)}
 #next-step-button i{font-size:18px;letter-spacing:-2px}
 </style>
 <script src="lib.js"></script></head><body>
