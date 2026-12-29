@@ -1,0 +1,84 @@
+<!doctype html>
+<html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>ML Paper Map · Wang ML Lab</title>
+<style>
+*{box-sizing:border-box}body{margin:0;font:14px/1.45 system-ui;color:#192d43;background:#f5f7fa;display:flex;height:100dvh}aside{width:316px;background:white;border-right:1px solid #dae2eb;padding:24px;overflow:auto;z-index:2}h1{letter-spacing:-1px;margin:4px 0 16px;font-size:26px}small,summary{color:#63758a;font-size:12px}b{color:#2366ad;font-size:11px;letter-spacing:2px}input,button,select{font:inherit;color:inherit;background:#fff;border:1px solid #d9e1ea;border-radius:8px;padding:8px;cursor:pointer}input{width:100%;cursor:text;padding:11px}button:hover,select:hover{background:#edf4fc}button.on{background:#18385a;color:white;border-color:#18385a}section{display:flex;gap:6px;align-items:center}section>*{flex:1}h4{margin:18px 0 7px;font-size:12px}#topics button,.result{display:block;text-align:left;width:100%;border:0;padding:6px 3px;font-size:13px}i{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:8px}em{float:right;font-style:normal;font-variant-numeric:tabular-nums;opacity:.75}main{position:relative;flex:1;min-width:0;overflow:hidden;background:radial-gradient(white,#f0f4f9)}canvas{width:100%;height:100%;touch-action:none;cursor:grab}.box,nav{position:absolute;box-shadow:0 3px 16px #132d5012;border:1px solid #dfe6ef;border-radius:12px;background:#fffffff5;padding:12px 16px}#count{top:16px;left:16px;font-weight:650}nav{right:16px;top:16px;padding:4px}nav button{border:0;font-size:17px;min-width:35px}#tip{bottom:28px;left:4%;max-width:min(440px,92%);pointer-events:none}#card{right:16px;bottom:20px;width:min(395px,92%);max-height:76%;overflow:auto}#card button{float:right}a{color:#1466af}summary{cursor:pointer}details{margin-top:15px;font-size:12px}#list{max-height:210px;overflow:auto}#mobile{display:none}footer{position:absolute;bottom:5px;text-align:center;width:100%;pointer-events:none;color:#64798d;font-size:11px}
+@media(max-width:730px){aside{display:none;position:absolute;inset:0 auto 0 0;max-width:90%}aside.show{display:block}#mobile,#done{display:inline!important}nav{right:6px;top:8px}nav button{padding:5px;min-width:26px;font-size:14px}#count{top:8px;left:6px;font-size:12px;padding:10px}}
+</style>
+<aside id="panel"><b>WANG ML LAB</b><button id="reset" style="float:right">Reset</button><h1>ML Paper Map</h1>
+<button id="done" style="display:none;width:100%;margin-bottom:8px" onclick="$('panel').classList.remove('show')">Show map</button><input type="search" id="query" placeholder="Search titles, authors, topics…" aria-label="Search papers"><div id="list"></div>
+<h4>Conference</h4><section id="venues"></section>
+<h4>Publication years</h4><section><select id="lo" aria-label="First year"></select>–<select id="hi" aria-label="Last year"></select></section>
+<p><small>NeurIPS & ICML · 2018–2025<br>ICLR · 2018–2026</small></p>
+<h4>Color by</h4><section><select id="mode" aria-label="Color by"><option>Research area</option><option>Conference</option><option>Year</option></select></section>
+<div id="key"></div><h4>Research areas</h4><div id="topics"></div>
+<details><summary>About the map & data</summary><p>Each dot is a paper. Nearby dots often share a topic. Distances between large groups can be misleading.</p>
+<p>Data and topic assignments from <a href="https://villurignanesh.github.io/paper-atlas/blog.html">Paper Atlas</a>. This subset retains the original six-venue UMAP coordinates from Qwen3-Embedding-8B title and abstract embeddings. Area names are shortened. Labels show representative topics. Metadata and excerpts belong to their authors and venues.</p><a href="https://github.com/Wang-ML-Lab/wang-ml-lab.github.io/tree/main/paper-map">Source on GitHub</a></details></aside>
+<main><canvas id="map"></canvas><div class="box" id="count">Loading papers…</div><nav><button id="mobile">Filters</button><button id="minus" aria-label="Zoom out">−</button><button id="plus" aria-label="Zoom in">+</button><button id="fit">Fit</button></nav>
+<footer>Drag to pan · Scroll or pinch to zoom · Select a paper for details</footer>
+<div id="tip" hidden class="box"></div><div id="card" hidden class="box"></div></main>
+<script>
+const $=id=>document.getElementById(id),c=$('map'),ctx=c.getContext('2d'),vs=['NeurIPS','ICML','ICLR'],active=new Set(vs),years=Array.from({length:9},(_,i)=>2018+i),
+areas=['NLP & LLMs','Cross-cutting research','Unclustered','Optimization & federated','Reinforcement learning','Generative modeling','Online learning & bandits','Graphs & molecular AI','3D generation','Multimodal reasoning'],
+colors=['#3267de','#8773c7','#97a5b6','#df6546','#00977e','#d7458a','#b98614','#00a1c8','#6a942d','#ab5334'],vc=['#4459cb','#e36d30','#009782']
+let data=[],shown=[],labels=[],topic=-1,w,h,s=1,x=0,y=0,selected,mode=0
+const num=n=>n.toLocaleString('en-US'),px=r=>x+r[0]*s,py=r=>y-r[1]*s
+function btn(target,t,fn,on=false){let a=document.createElement('button');a.textContent=t;a.onclick=fn;a.classList.toggle('on',on);$(target).append(a);return a}
+for(let id of ['lo','hi'])for(let n of years)$(id).add(new Option(n,n))
+$('hi').value=2026
+function color(r){return mode===0?colors[r.a]:mode===1?vc[vs.indexOf(r[2])]:'hsl('+(235-(r[3]-2018)*28)+' 68% 46%)'}
+function refresh(){
+selected=null;$('card').hidden=$('tip').hidden=true
+mode=$('mode').selectedIndex
+let q=$('query').value.trim().toLowerCase(),nameQuery=q.includes(' ')&&new RegExp('(?:^|[^\\p{L}])'+q.replace(/[.*+?^${}()|[\]\\]/g,'\\counts=areas.map'),'u'),counts=areas.map(()=>0),groups=new Map()
+shown=data.filter(r=>{if(!active.has(r[2])||r[3]<$('lo').value||r[3]>$('hi').value||(!r.search.includes(q)||(nameQuery&&!nameQuery.test(r.search))))return false
+counts[r.a]++;if(topic>=0&&topic!==r.a)return false
+let t=r[6].split(' › ').pop()
+if(t!=='Unclustered'){if(!groups.has(t))groups.set(t,[]);groups.get(t).push(r)}
+r.color=color(r);return true})
+labels=Array.from(groups).sort((a,b)=>b[1].length-a[1].length).map(([t,g])=>{
+let u=0,v=0;for(let r of g){u+=r[0];v+=r[1]}u/=g.length;v/=g.length
+let d=Infinity,p;for(let r of g){let z=(r[0]-u)**2+(r[1]-v)**2;if(z<d){p=r;d=z}}return [t,p,g.length]})
+$('count').textContent=shown.length?num(shown.length)+' papers':'No matches'
+for(let id of ['topics','venues','list','key'])$(id).replaceChildren()
+vs.forEach(v=>btn('venues',v,()=>{if(active.has(v)){if(active.size===1)return;active.delete(v)}else active.add(v);refresh()},active.has(v)))
+if(mode)for(let v of mode===1?vs:years){let a=document.createElement('small');a.innerHTML='<i style="background:'+color([0,0,v,v])+'"></i>'+v+' ';$('key').append(a)}
+areas.forEach((t,i)=>{let a=btn('topics','',()=>{topic=topic===i?-1:i;refresh()},topic===i);a.innerHTML='<em>'+num(counts[i])+'</em><i style="background:'+(mode?'#bac6d3':colors[i])+'"></i>'+t})
+if(q)for(let r of shown.slice(0,50))btn('list',r[2]+' '+r[3]+' · '+r[4],()=>{s=Math.max(s,140);x=w/2-r[0]*s;y=h/3+r[1]*s;openPaper(r)}).className='result'
+draw()}
+function draw(){
+ctx.clearRect(0,0,w,h);ctx.globalAlpha=.77
+let radius=Math.min(5,Math.max(1.25,Math.sqrt(s)*.34))
+for(let r of shown){let u=px(r),v=py(r);if(u<0||v<0||u>w||v>h)continue;ctx.fillStyle=r.color;ctx.beginPath();ctx.arc(u,v,radius,0,7);ctx.fill()}
+ctx.globalAlpha=1;ctx.font='600 12px system-ui';ctx.textAlign='center';let boxes=[]
+for(let [t,r,n] of labels){if(n<3||boxes.length>22)break
+let u=px(r),v=py(r),lines=[''];for(let word of t.split(' ')){if(ctx.measureText(lines.at(-1)+word).width>152)lines.push('');lines[lines.length-1]+=word+' '}
+if(lines.length>3||u<84||u>w-84||v<90||v>h-50||boxes.some(([a,b])=>Math.abs(a-u)<177&&Math.abs(b-v)<68))continue
+boxes.push([u,v]);ctx.lineWidth=4;ctx.strokeStyle='#ffffffed';ctx.fillStyle='#1e3149';lines.forEach((t,i)=>{let j=v+16*(i-(lines.length-1)/2);ctx.strokeText(t,u,j);ctx.fillText(t,u,j)})}
+if(selected){ctx.strokeStyle='#101f38';ctx.lineWidth=2;ctx.beginPath();ctx.arc(px(selected),py(selected),9,0,7);ctx.stroke()}}
+function fit(){w=c.clientWidth;h=c.clientHeight;let d=devicePixelRatio;c.width=w*d;c.height=h*d;ctx.setTransform(d,0,0,d,0,0);s=Math.max(3,Math.min((w-30)/30,(h-105)/29));x=w/2-s*.8;y=h/2+22;draw()}
+function zoom(f,u=w/2,v=h/2){f=Math.min(3000,Math.max(3,s*f))/s;x=u+(x-u)*f;y=v+(y-v)*f;s*=f;draw()}
+function openPaper(r){$('panel').classList.remove('show');let a=$('card');a.replaceChildren();a.hidden=false;$('tip').hidden=true;selected=r;btn('card','Close',()=>{a.hidden=true;selected=null;draw()})
+function add(tag,t){let el=document.createElement(tag);el.textContent=t;a.append(el);return el}
+add('b',r[2]+' · '+r[3]);add('h3',r[4]);add('small',r[5]);add('p',r[8]);add('p',r[6]);if(/^https?:\/\//.test(r[7])){let link=add('a','Open paper ↗');link.href=r[7];link.target='_blank';link.rel='noopener'}draw()}
+let fingers=new Map(),moved=false,start
+function nearest(e){let d=144,p;for(let r of shown){let a=(px(r)-e.offsetX)**2+(py(r)-e.offsetY)**2;if(a<d){p=r;d=a}}return p}
+c.onpointerdown=e=>{c.setPointerCapture(e.pointerId);fingers.set(e.pointerId,e);moved=fingers.size>1;start=e;$('tip').hidden=true}
+c.onpointermove=e=>{let old=fingers.get(e.pointerId);if(!old){let r=nearest(e);$('tip').hidden=!r||!$('card').hidden;if(r)$('tip').textContent=r[2]+' '+r[3]+' · '+r[4];return}
+if(Math.hypot(e.clientX-start.clientX,e.clientY-start.clientY)>4)moved=true
+if(fingers.size===2){let b=[...fingers.values()].find(a=>a!==old),dist=a=>Math.hypot(a.clientX-b.clientX,a.clientY-b.clientY);zoom(dist(e)/Math.max(1,dist(old)),b.offsetX,b.offsetY)}
+else{x+=e.clientX-old.clientX;y+=e.clientY-old.clientY;draw()}fingers.set(e.pointerId,e)}
+c.onpointerup=e=>{fingers.delete(e.pointerId);if(!moved){$('panel').classList.remove('show');let r=nearest(e);if(r)openPaper(r)}}
+c.onpointercancel=e=>fingers.delete(e.pointerId);c.onpointerleave=()=>$('tip').hidden=true
+c.onwheel=e=>{e.preventDefault();zoom(Math.exp(-e.deltaY*.0015),e.offsetX,e.offsetY)}
+$('mobile').onclick=()=>$('panel').classList.toggle('show')
+$('plus').onclick=()=>zoom(1.6);$('minus').onclick=()=>zoom(.625);$('fit').onclick=window.onresize=fit
+$('reset').onclick=()=>{vs.forEach(v=>active.add(v));topic=-1;$('query').value='';$('lo').value=2018;$('hi').value=2026;$('mode').selectedIndex=0;refresh();fit()}
+$('lo').onchange=$('hi').onchange=e=>{if($('lo').value>$('hi').value)$('lo').value=$('hi').value=e.target.value;refresh()}
+$('mode').onchange=refresh;let timer;$('query').oninput=()=>{clearTimeout(timer);timer=setTimeout(refresh,150)}
+fit()
+let done=0
+Promise.all(Array.from({length:40},async(_,i)=>{let res=await fetch(i+'.bin');if(!res.ok)throw Error(i);let rows=await new Response(res.body.pipeThrough(new DecompressionStream('gzip'))).json();$('count').textContent='Loading '+Math.round(++done*2.5)+'%';return rows})).then(parts=>{
+data=parts.flat();for(let r of data){r.a=['Natural','Cross','Unclustered','Optimization','Reinforcement','Generative','Online','Graph','3D','Multimodal'].findIndex(t=>r[6].startsWith(t));r.search=r.slice(4,7).join(' ').toLowerCase()}refresh()
+}).catch(err=>{console.error(err);setTimeout(()=>$('count').textContent='Load failed · Reload to retry',1500)})
+</script></html>
