@@ -1,0 +1,43 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>SAE++ · Visual concept explorer</title>
+<meta name="description" content="Explore how cascaded sparse autoencoders group visual concepts and steer captions, with examples from the SAE++ paper.">
+<link rel="icon" href="mark.svg">
+<link rel="stylesheet" href="style.css">
+<script src="app.js" defer></script>
+</head>
+<body>
+<header>
+  <div class="wrap bar">
+    <a href="#concepts" class="brand" aria-label="SAE++ home"><img src="mark.svg" width="36" alt="">SAE<span>++</span></a>
+    <nav aria-label="Demo">
+      <a href="#concepts"><i data-i="tree"></i>Concepts</a>
+      <a href="#steering"><i data-i="sliders"></i>Steering</a>
+      <a href="#method"><i data-i="layers"></i>How it works</a>
+    </nav>
+    <div class="links">
+      <a href="https://arxiv.org/abs/2606.16193" target="_blank" rel="noopener" aria-label="Read the paper"><i data-i="paper"></i><span>Paper</span></a>
+      <a href="https://github.com/Wang-ML-Lab/sae-plus-plus" target="_blank" rel="noopener" aria-label="GitHub repository"><i data-i="github"></i><span>GitHub</span></a>
+    </div>
+  </div>
+</header>
+<main class="wrap">
+  <div class="hero"><canvas aria-hidden="true"></canvas><h1></h1><p></p></div>
+  <div id="content"></div>
+</main>
+<footer class="wrap">
+  <div class="credit">
+    <div><span class="venue">NeurIPS 2026</span>
+    <a href="https://arxiv.org/abs/2606.16193" target="_blank" rel="noopener">SAE++: Cascaded Sparse Autoencoders Learn Multi-Level Visual Concepts in Multimodal LLMs</a></div>
+    <p>Yusong Zhao*, Hengyi Wang*, Tanuja Ganu, Akshay Nambi, Hao Wang</p>
+  </div>
+  <button type="button" id="cite"><i data-i="quote"></i>Cite paper</button>
+</footer>
+<dialog aria-labelledby="modalTitle">
+  <div class="modalHead"><h2 id="modalTitle"></h2><button class="iconBtn" aria-label="Close dialog" id="close"><i data-i="x"></i></button></div>
+  <div id="modalBody"></div>
+</dialog>
+</body></html>
