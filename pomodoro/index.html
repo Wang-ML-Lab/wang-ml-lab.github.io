@@ -1,4 +1,4 @@
-<!doctype html><html lang=en><meta charset=utf-8><meta name=viewport content="width=device-width, initial-scale=1,viewport-fit=cover"><meta name="theme-color" id="phaseColor" content="#F6EBD8"><meta name="yike-version" content="v25"><title>一刻番茄</title><link rel=manifest href=app.webmanifest><link rel=apple-touch-icon href=icon.png><link rel=icon href=tomato.svg>
+<!doctype html><html lang=en><meta charset=utf-8><meta name=viewport content="width=device-width, initial-scale=1,viewport-fit=cover"><meta name="theme-color" id="phaseColor" content="#F6EBD8"><meta name="yike-version" content="v27"><title>一刻番茄</title><link rel=manifest href=app.webmanifest><link rel=apple-touch-icon href=icon.png><link rel=icon href=tomato.svg>
 <style>
 *{box-sizing:border-box}body{margin:auto;padding:calc(18px + env(safe-area-inset-top)) 16px 45px;max-width:950px;background:#f7f7ef;color:#193f36;font:15px -apple-system,BlinkMacSystemFont,"PingFang SC",sans-serif}header,.row,nav{display:flex;align-items:center;justify-content:space-between;gap:8px}header{margin:0 2px 18px;font-size:21px;font-weight:750}img{vertical-align:middle;width:36px}button,input,select{color:inherit;font:inherit;border:0;border-radius:15px;padding:12px;background:#eff3ed;min-width:0;cursor:pointer}button:active{transform:scale(.97)}header button{background:white;font-size:14px}section,dialog{background:white;border:1px solid #eceee5;border-radius:26px;padding:22px;box-shadow:0 6px 24px #244e3310}main{display:grid;gap:16px;grid-template-columns:1fr 1fr}section:first-child{text-align:center}nav{background:#f3f5f1;padding:4px;border-radius:18px}nav button{flex:1;background:none;padding:9px 0;font-size:14px}.on{background:#205746;color:white}#statusText,small,.endpoint{color:#63796f;font-size:13px}
 #ring{display:block;appearance:none;-webkit-appearance:none;padding:0;background:transparent;border-radius:50%;touch-action:manipulation;line-height:0;--accent:#f45c45;--light:#ffb19b;width:min(100%,clamp(284px,45vh,344px));margin:18px auto 10px}
@@ -16,7 +16,8 @@
 #readout.rest{--pin:#32866f}
 #dialMarks{font:600 16px -apple-system,BlinkMacSystemFont,Arial,sans-serif;fill:#23483e}
 #dialMarks .minor{font-size:13px;fill:#557269}
-#task{font-weight:bold;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;background:#f6f6f0;margin-bottom:16px}.primary{flex:1;background:#f95c46;color:white;font-weight:bold;padding:15px}#reset{font-size:23px;padding:9px 15px}h2{font-size:18px;margin:0}#date{width:100%;text-align:center;font-size:16px;background:transparent;padding:10px 0}.metrics{background:#eaf4eb;padding:18px;border-radius:18px;margin:16px 0;display:flex}.metrics div{flex:1}.metrics b{font: bold 32px Arial;margin-right:6px}.metrics small{display:block;margin-bottom:6px}.item{margin:14px 0;overflow-wrap:anywhere}.bar{height:6px;background:#eee;border-radius:5px;margin-top:8px}.bar div{height:100%;background:#f97a59;border-radius:5px}.item span:last-child{flex-shrink:0}#log button{padding:6px 10px}dialog{width:min(92%,410px);color:inherit}dialog::backdrop{background:#132e2866}dialog input,dialog select,dialog .primary{width:100%;margin:7px 0;font-size:16px}label{display:block;margin-top:13px}#choices{display:flex;gap:7px;flex-wrap:wrap;margin:15px 0;max-height:26vh;overflow:auto}#choices button{overflow-wrap:anywhere}p{line-height:1.7;color:#60786d}#summary:empty{display:none}hr{border:0;border-top:1px solid #eee;margin:18px 0}button:disabled{opacity:.7}
+#task{font-weight:bold;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;background:#f6f6f0;margin-bottom:16px}.primary{flex:1;background:#f95c46;color:white;font-weight:bold;padding:15px}#reset{font-size:23px;padding:9px 15px}h2{font-size:18px;margin:0}#date{width:100%;text-align:center;font-size:16px;background:transparent;padding:10px 0}.metrics{background:#eaf4eb;padding:18px;border-radius:18px;margin:16px 0;display:flex}.metrics div{flex:1}.metrics b{font: bold 32px Arial;margin-right:6px}.metrics small{display:block;margin-bottom:6px}.item{margin:14px 0;overflow-wrap:anywhere}.bar{height:6px;background:#eee;border-radius:5px;margin-top:8px}.bar div{height:100%;background:#f97a59;border-radius:5px}.item span:last-child{flex-shrink:0}#log button{padding:6px 10px}dialog{width:min(92%,410px);color:inherit}dialog::backdrop{background:#132e2866}dialog input,dialog select,dialog .primary{width:100%;margin:7px 0;font-size:16px}label{display:block;margin-top:13px}#choices{display:flex;gap:6px 7px;align-content:flex-start;align-items:flex-start;flex-wrap:wrap;margin:15px 0;max-height:26vh;overflow:auto}
+#choices button{overflow-wrap:anywhere;padding-block:6px;line-height:20px;min-height:32px;border-radius:11px}p{line-height:1.7;color:#60786d}#summary:empty{display:none}hr{border:0;border-top:1px solid #eee;margin:18px 0}button:disabled{opacity:.7}
 @media(max-width:700px){main{grid-template-columns:1fr}section{padding:16px}#ring{margin:12px auto 6px;position:relative;left:50%;transform:translateX(-50%);margin-inline:0;width:min(calc(100% + 20px),368px);width:min(calc(100% + 20px),368px,max(178px,calc(100svh - 317px - env(safe-area-inset-top) - env(safe-area-inset-bottom))))}
 #readout{margin-bottom:12px}#task{margin-bottom:12px}header{margin-bottom:12px}.metrics{margin:10px 0;padding:13px 18px}}
 
@@ -300,8 +301,13 @@ header{margin:0 0 12px;gap:7px}
 #picker.switching .row{order:-3}
 #switchTip{order:-2;font-size:13px;line-height:1.5;margin:10px 0 4px}
 #picker.switching #newName{order:-1}
-#picker.switching #choices{max-height:34vh;max-height:34dvh;min-height:48px;flex-shrink:1;margin-top:6px}
-#picker.switching #choices:has(button:not([hidden])){min-height:46px}
+/* Keep the list compact for a short set of tasks. Fit whole 32px rows with 6px gaps. */
+#picker:not(.switching):has(#dayLabel[hidden]) #choices{max-height:35vh;max-height:min(35dvh,336px)}
+#picker.switching #choices{max-height:47vh;max-height:min(47dvh,412px);min-height:32px;flex-shrink:1;margin-top:6px}
+@supports (height:round(down, 8px, 2px)){
+ #picker.switching #choices{max-height:min(412px,calc(round(down, 47dvh + 6px, 38px) - 6px))}
+ #picker:not(.switching):has(#dayLabel[hidden]) #choices{max-height:min(336px,calc(round(down, 35dvh + 6px, 38px) - 6px))}
+}
 #picker.switching #choices:has(button):not(:has(button:not([hidden]))){display:none}
 #picker.switching #saveBtn{flex:none}
 #choices button{max-width:100%}
@@ -357,8 +363,87 @@ html[lang=en] #trial button{font-size:13px}
 #choices .customMinutes{display:inline-block;margin-inline-start:6px;font-size:12px;line-height:1.25;font-weight:500;white-space:nowrap;color:#45695c}
 #choices .on .customMinutes{color:#e0f3ea}
 #minutesLabel{display:block}
+#todayBadge{padding:0;cursor:pointer}
+#overviewLink{background:#e7f1eb;color:#1b5947;display:inline-flex;align-items:center;justify-content:center;gap:6px;font-size:14px;font-weight:600;padding:10px;border-radius:14px}
+#reportHeader .reportActions{display:flex;align-items:center;gap:5px;flex-wrap:wrap}
+#reportHeader .reportActions button{min-height:40px;white-space:nowrap}
+@media(max-width:460px){
+  #overviewLink svg{display:none}
+  #overviewLink,#reportHeader #addManual{font-size:13px;padding:9px 7px}
+  #reportHeader h2{font-size:16px}
+  html[lang=en] #reportHeader h2{font-size:15px}
+}
+body:has(#taskOverview[open]){overflow:hidden}
+#taskOverview{color:#193f36;background:#fff;border:0;padding:0;width:min(760px,95vw);height:min(85vh,780px);height:min(85dvh,780px);max-width:100vw;max-height:100dvh;overflow:hidden;--gutter:26px;--edge:12px;--data:15px}
+#taskOverview[open]{display:flex;flex-direction:column}
+#taskOverview::backdrop{background:rgba(15,41,38,.38)}
+#taskOverview button:focus-visible,#overviewLink:focus-visible,#todayBadge:focus-visible{outline:2px solid #387769;outline-offset:-2px}
+.ovTop,.ovTools{display:flex;align-items:center;justify-content:space-between;gap:12px;flex:none;padding-inline:var(--gutter)}
+.ovTop{padding-top:23px}
+#overviewHeading{font-size:24px;font-weight:700;line-height:1.3;letter-spacing:-.02em}
+.ovMeta{display:flex;align-items:center;color:#5b726c;font-size:13px;margin-top:5px;font-variant-numeric:tabular-nums}
+#overviewSize:before{content:"·";margin:0 8px}
+.ovClose{display:grid;place-items:center;border-radius:50%;width:42px;height:42px;padding:0;background:#f0f4f1}
+.ovTools{margin-block:20px 12px}
+.ovSearch{flex:1;min-width:0;position:relative}
+.ovSearch svg{position:absolute;top:50%;left:12px;transform:translateY(-50%);pointer-events:none;color:#557269}
+#overviewSearch{width:100%;display:block;font-size:16px;height:44px;margin:0;padding:0 10px 0 38px;background:#f4f7f5;border:1px solid #e4ece7;border-radius:13px;appearance:auto;-webkit-appearance:auto}
+#overviewSearch::placeholder{font-size:14px;color:#647b72;opacity:1}
+#overviewSearch:focus{outline:2px solid #78aa98;outline-offset:1px}
+.ovUnits{display:flex;background:#eef3ef;border-radius:13px;padding:3px;flex:none}
+.ovUnits button{font-size:14px;background:none;min-width:76px;height:38px;padding:0 14px;border-radius:11px;font-weight:550}
+.ovUnits button[aria-pressed=true]{background:#205746;color:white}
+#overviewScroll{overflow:auto;flex:1;min-height:0;overscroll-behavior:contain;padding-inline:var(--edge);scroll-padding-top:45px}
+#overviewTable{width:100%;border-spacing:0;border-collapse:separate;font-size:var(--data);font-variant-numeric:tabular-nums;table-layout:fixed}
+#overviewTable th,#overviewTable td{padding:0 5px;text-align:right;border-bottom:1px solid #e9eeeb;vertical-align:middle}
+#overviewTable th:first-child{width:35%;text-align:left;padding-left:12px}
+#overviewTable :is(th,td):last-child{padding-right:12px}
+#overviewTable thead th{position:sticky;top:0;background:white;z-index:1}
+#overviewTable thead button{padding:0;background:transparent;color:#506a62;min-height:44px;width:100%;display:flex;align-items:center;justify-content:flex-end;gap:3px;font-size:14px;font-weight:550;white-space:nowrap;border-radius:6px}
+#overviewTable thead th:first-child button{justify-content:flex-start}
+#overviewTable thead th[aria-sort] button{color:#155c46;font-weight:750}
+#overviewTable thead th[aria-sort] button:after{content:'';border-inline:4px solid transparent;border-top:5px solid currentColor}
+#overviewTable thead th[aria-sort=ascending] button:after{transform:rotate(180deg)}
+#overviewTable td{white-space:nowrap;line-height:1.3}
+#overviewTable #overviewTotal :is(th,td){background:#eaf3ec;font-weight:700;height:47px;border:0;color:#154d3c}
+#overviewTotal th{border-radius:11px 0 0 11px}
+#overviewTotal td:last-child{border-radius:0 11px 11px 0}
+#overviewRows td.ovZero{color:#82928c}
+#overviewRows td.ovSorted:not(.ovZero){color:#195843;font-weight:700}
+.ovName{font-size:var(--data);background:none;color:#204e43;width:100%;padding:12px 0;min-height:52px;text-align:left;display:flex;gap:9px;align-items:center;font-weight:550;line-height:1.35}
+.ovName span{min-width:0;overflow-wrap:anywhere;white-space:normal}
+.ovName:before{content:'';display:block;flex:none;width:9px;height:9px;border-radius:50%;background:var(--task-color)}
+.ovName:after{content:'›';color:#799187;margin-left:auto;font-size:17px;line-height:1}
+@media(hover:hover){#overviewRows tr:hover{background:#f6f9f7}.ovName:hover span{text-decoration:underline}}
+#overviewEmpty{padding:34px 0;text-align:center;color:#63786e}
+.ovFoot{text-align:center;font-size:13px;padding:12px 10px 15px;color:#567268;border-top:1px solid #edf1ed}
+@media(max-width:600px){
+ #taskOverview{height:100vh;height:100dvh;max-height:100vh;max-height:100dvh;width:100%;max-width:100%;border-radius:0;--gutter:16px;--edge:8px;--data:14px}
+ .ovTop{padding-top:calc(16px + env(safe-area-inset-top))}
+ #overviewHeading{font-size:22px}
+ .ovTools{gap:8px;margin-block:15px 8px}
+ .ovUnits button{min-width:59px;padding:0 9px}
+ .ovFoot{padding-bottom:calc(12px + env(safe-area-inset-bottom));font-size:12px}
+ #overviewTable th,#overviewTable td{padding-inline:2px}
+ #overviewTable th:first-child{width:30%;padding-left:7px}
+ #overviewTable :is(th,td):last-child{padding-right:7px}
+ #overviewTable thead button{font-size:13px;gap:2px}
+ #overviewTable thead th[aria-sort] button:after{border-inline-width:3px}
+ .ovName{gap:5px}
+ .ovName:before{width:7px;height:7px}
+ #overviewTable td.ovLong{font-size:12px}
+}
+@media(max-width:365px){
+ #taskOverview{--gutter:12px;--edge:4px;--data:13px}
+ .ovName:after{display:none}
+ #overviewTable thead button{font-size:12px}
+ .ovUnits button{font-size:13px;min-width:53px}
+ #overviewSearch{padding-left:31px}
+ .ovSearch svg{left:8px}
+ #overviewTable td.ovLong{font-size:11px}
+}
 </style>
-<header><span><img src=tomato.svg> 一刻番茄</span><button id="wakeButton"><svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1.5 1.5m11 11L19 19M5 19l1.5-1.5m11-11L19 5"/></svg><span id="wakeLabel">申请中</span></button><button onclick="backup.showModal()">设置与备份</button><div id="todayBadge" role="status" aria-atomic="true" title="今日累计番茄数"><span>今日</span><b id="todayCount">0</b></div></header>
+<header><span><img src=tomato.svg> 一刻番茄</span><button id="wakeButton"><svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1.5 1.5m11 11L19 19M5 19l1.5-1.5m11-11L19 5"/></svg><span id="wakeLabel">申请中</span></button><button onclick="backup.showModal()">设置与备份</button><button id="todayBadge" type="button" onclick="openOverview()" aria-haspopup="dialog" aria-controls="taskOverview" title="任务总览"><span>今日</span><b id="todayCount" aria-live="polite">0</b></button></header>
 <main><section><nav aria-label="计时模式">
 <button onclick="mode(0,1)">专注</button>
 <button onclick="mode(0,2)">双番茄</button>
@@ -388,7 +473,7 @@ html[lang=en] #trial button{font-size:13px}
 <div class=row><button class=primary id=go onclick="toggle()"></button><button id=reset aria-label="重置计时" onclick="stopTimer()">↻</button></div></section>
 <section id="reports">
 <button id="backRange" hidden onclick="returnRange()">‹ 返回统计</button>
-<div id="reportHeader" class=row><h2 id=heading>今日统计</h2><button id="addManual" style="background:#ffebe5;color:#b73f2e" onclick="choose(true)">＋ 补记番茄</button></div>
+<div id="reportHeader" class=row><h2 id=heading>今日统计</h2><div class="reportActions"><button id="overviewLink" type="button" onclick="openOverview()" aria-haspopup="dialog" aria-controls="taskOverview"><svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M3 13V8M8 13V3M13 13V6"/></svg>任务总览</button><button id="addManual" style="background:#ffebe5;color:#b73f2e" onclick="choose(true)">＋ 补记番茄</button></div></div>
 <div id="scopes" role="group" aria-label="统计周期">
 <button onclick="setScope('day')">日</button><button onclick="setScope('week')">周</button><button onclick="setScope('month')">月</button><button onclick="setScope('custom')">自定义</button>
 </div>
@@ -428,6 +513,39 @@ html[lang=en] #trial button{font-size:13px}
   <div id="orderList"></div>
   <button class="primary" onclick="commitOrder()">保存顺序</button>
 </dialog>
+<dialog id="taskOverview" aria-labelledby="overviewHeading">
+  <div class="ovTop">
+    <div><h2 id="overviewHeading">任务总览</h2><div class="ovMeta"><time id="overviewDate"></time><span id="overviewSize" aria-live="polite"></span></div></div>
+    <button type="button" class="ovClose" aria-label="关闭" onclick="$('taskOverview').close()" autofocus>
+      <svg width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="m5 5 10 10M5 15 15 5"/></svg>
+    </button>
+  </div>
+  <div class="ovTools">
+    <div class="ovSearch">
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="10.5" cy="10.5" r="7"/><path d="m16 16 5 5"/></svg>
+      <input type="search" id="overviewSearch" placeholder="搜索任务" aria-label="搜索任务" autocomplete="off" enterkeyhint="search">
+    </div>
+    <div class="ovUnits" role="group" aria-label="统计单位">
+      <button type="button" aria-pressed="true" onclick="setOverviewUnit(0)">番茄数</button>
+      <button type="button" aria-pressed="false" onclick="setOverviewUnit(1)">小时</button>
+    </div>
+  </div>
+  <div id="overviewScroll">
+    <table id="overviewTable" aria-labelledby="overviewHeading">
+      <thead><tr>
+        <th scope="col"><button onclick="sortOverview(0)">任务</button></th>
+        <th scope="col"><button onclick="sortOverview(1)">今日</button></th>
+        <th scope="col"><button onclick="sortOverview(2)">本月</button></th>
+        <th scope="col"><button onclick="sortOverview(3)">今年</button></th>
+        <th scope="col"><button onclick="sortOverview(4)">全部</button></th>
+      </tr></thead>
+      <tbody id="overviewTotal"></tbody>
+      <tbody id="overviewRows"></tbody>
+    </table>
+    <div id="overviewEmpty" hidden>没有匹配的任务</div>
+  </div>
+  <div class="ovFoot">点列标题排序，点任务名查看历史日历</div>
+</dialog>
 <dialog id="taskHistory" aria-labelledby="historyName">
   <div class="row"><h2 id="historyName"></h2><button onclick="$('taskHistory').close()">关闭</button></div>
   <div id="historyTabs" role="group" aria-label="历史范围">
@@ -438,7 +556,7 @@ html[lang=en] #trial button{font-size:13px}
   <div id="historyBody"></div>
   <p id="historyTip">绿色表示有记录，日期下方是番茄数。点日期查看时段。</p>
 </dialog>
-<dialog id=backup><div class=row><h2>设置与备份 <small>v25</small></h2><button onclick="backup.close()">关闭</button></div><hr>
+<dialog id=backup><div class=row><h2>设置与备份 <small>v27</small></h2><button onclick="backup.close()">关闭</button></div><hr>
 <div class="row" id="languageRow"><b>语言</b><div id="langSwitch" role="group" aria-label="语言选择">
 <button type="button" data-lang="en" lang="en" onclick="switchLanguage('en')">English</button>
 <button type="button" data-lang="zh" lang="zh-CN" onclick="switchLanguage('zh')">中文</button></div></div>
@@ -451,6 +569,17 @@ const langKey='yike.language.v1'
 let english=true
 try{english=localStorage.getItem(langKey)!=='zh'}catch{}
 const enText={
+ "任务总览": "Task overview",
+ "统计单位": "Units",
+ "任务": "Task",
+ "小时": "Hours",
+ "搜索任务": "Search tasks",
+ "今年": "Year",
+ "全部": "All time",
+ "合计": "Total",
+ "匹配合计": "Subtotal",
+ "没有匹配的任务": "No matching tasks",
+ "点列标题排序，点任务名查看历史日历": "Tap a heading to sort or a task to see its calendar.",
  " 个": "",
  " 个</strong> · 共 ": "</strong> · Total ",
  " 个</strong> · 已完成 ": "</strong> · Completed ",
@@ -687,6 +816,16 @@ function bindLabels(){
     const raw=node.nodeValue
     if(!/[一-鿿]/.test(raw))continue
     const label=Object.hasOwn(enText,raw)?raw:raw.trim()
+    if(label==='本月'&&node.parentElement.closest('#overviewTable')){
+      const target=node
+      uiBindings.push(()=>{target.nodeValue=english?'Month':'本月'})
+      continue
+    }
+    if(label==='任务总览'&&node.parentElement.id==='overviewLink'){
+      const target=node
+      uiBindings.push(()=>{target.nodeValue=english?'All tasks':'任务总览'})
+      continue
+    }
     if(!Object.hasOwn(enText,label))continue
     const target=node
     uiBindings.push(()=>{target.nodeValue=raw.replace(label,L(label))})
@@ -1004,7 +1143,112 @@ function editRecordTime(r){
   }
   $('editTime').showModal()
 }
+// Local calendar periods share one cutoff and use the record's completion day.
+// Accumulate once on open or on data changes. Search/sort only touch task rows.
+function overviewData(names,records,today){
+  const makeRow=(name,index)=>({name,index,counts:[0,0,0,0],minutes:[0,0,0,0]})
+  const byName=new Map(names.map((name,i)=>[name,makeRow(name,i)]))
+  const month=today.slice(0,7)+'-01',year=today.slice(0,4)+'-01-01'
+  for(const r of records){
+    if(r.day>today)continue
+    if(!byName.has(r.name))byName.set(r.name,makeRow(r.name,byName.size))
+    const row=byName.get(r.name)
+    const first=r.day===today?0:r.day>=month?1:r.day>=year?2:3
+    for(let i=first;i<4;i++){
+      row.counts[i]++
+      row.minutes[i]+=r.min
+    }
+  }
+  return [...byName.values()]
+}
+function overviewSelection(rows,query,unit,col,dir){
+  const field=unit?'minutes':'counts'
+  const visible=rows.filter(r=>!query||taskMatches(r.name,query))
+  const totals=[0,0,0,0]
+  for(const row of visible)for(let i=0;i<4;i++)totals[i]+=row[field][i]
+  const collator=col===0?new Intl.Collator(english?'en':'zh-CN',{numeric:true,sensitivity:'base'}):null
+  visible.sort((a,b)=>{
+    const cmp=col===0?collator.compare(taskLabelFor(a.name),taskLabelFor(b.name)):a[field][col-1]-b[field][col-1]
+    return dir*cmp||a.index-b.index
+  })
+  return {visible,totals,field}
+}
+const overview=$('taskOverview'),overviewSearch=$('overviewSearch')
+let overviewList=[],ovUnit=0,ovColumn=4,ovDirection=-1
+function openOverview(){
+  settle(Date.now())
+  overviewSearch.value=''
+  refreshOverview()
+  overview.showModal()
+  $('overviewScroll').scrollTop=0
+}
+function refreshOverview(){
+  const today=day()
+  $('overviewDate').dateTime=today
+  $('overviewDate').textContent=english?enPeriod('day',today,today):today
+  overviewList=overviewData(state.names,state.records,today)
+  renderOverview()
+}
+function setOverviewUnit(unit){
+  ovUnit=unit
+  renderOverview(true)
+}
+function sortOverview(col){
+  ovDirection=col===ovColumn?-ovDirection:col===0?1:-1
+  ovColumn=col
+  renderOverview(true)
+}
+function renderOverview(reset=false){
+  const query=overviewSearch.value.trim()
+  const {visible,totals,field}=overviewSelection(overviewList,query,ovUnit,ovColumn,ovDirection)
+  const count=visible.length
+  $('overviewSize').textContent=(query?count+' / '+overviewList.length:count)+(english?(overviewList.length===1?' task':' tasks'):' 个任务')
+  overview.querySelectorAll('.ovUnits button').forEach((b,i)=>b.setAttribute('aria-pressed',String(i===ovUnit)))
+  overview.querySelectorAll('thead th').forEach((th,i)=>{
+    if(i===ovColumn)th.setAttribute('aria-sort',ovDirection===1?'ascending':'descending')
+    else th.removeAttribute('aria-sort')
+  })
+  function addNumbers(tr,values){
+    values.forEach((v,i)=>{
+      const text=ovUnit?String(Math.round(v*100/60)/100):String(v)
+      const td=element('td',text)
+      if(!v)td.classList.add('ovZero')
+      if(text.length>6)td.classList.add('ovLong')
+      if(i+1===ovColumn)td.classList.add('ovSorted')
+      if(ovUnit)td.title=v+L(' 分钟')
+      tr.append(td)
+    })
+  }
+  const total=element('tr')
+  const label=element('th',query?L('匹配合计'):L('合计'))
+  label.scope='row'
+  total.append(label)
+  addNumbers(total,totals)
+  $('overviewTotal').replaceChildren(total)
+  $('overviewTotal').hidden=!count
+  $('overviewEmpty').hidden=!!count
+  const items=document.createDocumentFragment()
+  for(const row of visible){
+    const tr=element('tr'),th=element('th'),name=taskLabelFor(row.name)
+    th.scope='row'
+    const b=element('button',null,'ovName')
+    b.type='button'
+    b.style.setProperty('--task-color',taskColor(row.name))
+    b.setAttribute('aria-label',L('查看「')+name+L('」的历史'))
+    b.setAttribute('aria-haspopup','dialog')
+    b.append(element('span',name))
+    b.onclick=()=>openHistory(row.name)
+    th.append(b);tr.append(th)
+    addNumbers(tr,row[field])
+    items.append(tr)
+  }
+  $('overviewRows').replaceChildren(items)
+  if(reset)$('overviewScroll').scrollTop=0
+}
+overviewSearch.addEventListener('input',()=>renderOverview(true))
+
 function stats(){
+  if(overview.open)refreshOverview()
   $('backRange').hidden=!backTo
   if(backTo)$('backRange').textContent=L('‹ 返回')+({week:L('周统计'),month:L('月统计'),custom:L('自定义统计')})[backTo.scope]
   const today=day(),custom=scope==='custom',single=scope==='day'
@@ -1016,7 +1260,7 @@ function stats(){
     badge.textContent=finished
     badge.className=finished>=1000?'extra':finished>=100?'wide':''
   }
-  $('todayBadge').setAttribute('aria-label',L('今日累计 ')+finished+L(' 个番茄'))
+  $('todayBadge').setAttribute('aria-label',L('任务总览')+' · '+L('今日累计 ')+finished+L(' 个番茄'))
   date.max=today
   if(!date.value||date.value>today)date.value=today
   $('rangeStart').max=$('rangeEnd').max=today
