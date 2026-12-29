@@ -1,0 +1,50 @@
+name: Deploy Pomodoro
+on:
+  push:
+    branches: [main]
+    paths: ['pomodoro/**']
+  workflow_dispatch:
+    inputs:
+      dry_run:
+        description: Preview changes only
+        type: boolean
+        default: true
+permissions:
+  contents: read
+concurrency: pomodoro-vps
+jobs:
+  deploy:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+          ref: main
+      - name: Sync static files to restricted SSH destination
+        env:
+          KEY: ${{ secrets.POMODORO_KEY }}
+          HOST_KEY: ${{ secrets.POMODORO_HOST_KEY }}
+          HOST: ${{ secrets.POMODORO_HOST }}
+          PORT: ${{ secrets.POMODORO_PORT || '22' }}
+          PREVIEW: ${{ inputs.dry_run }}
+        run: |
+          set -eu
+          test -s pomodoro/index.html
+          if [[ -z "$KEY" || -z "$HOST_KEY" || -z "$HOST" ]]; then
+            echo "::error::Configure Pomodoro deployment secrets first"
+            exit 1
+          fi
+          [[ "$HOST" =~ ^[a-zA-Z0-9][a-zA-Z0-9.-]*$ && "$PORT" =~ ^[0-9]{1,5}$ ]]
+          umask 077
+          d=$(mktemp -d)
+          trap 'rm -rf "$d"' EXIT
+          printf '%s\n' "$KEY" | tr -d '\r' > "$d/key"
+          printf 'pomodoro-vps %s\n' "$HOST_KEY" > "$d/hosts"
+          unset KEY HOST_KEY
+          args=()
+          if [[ "$PREVIEW" == true ]]; then args+=(--dry-run); fi
+          rsync -rptci --chmod=D755,F644 --exclude='.*' "${args[@]}" \
+            -e "ssh -i $d/key -p $PORT -o BatchMode=yes -o IdentitiesOnly=yes -o HostKeyAlias=pomodoro-vps -o StrictHostKeyChecking=yes -o UserKnownHostsFile=$d/hosts" \
+            pomodoro/ "yikedeploy@$HOST:./"
