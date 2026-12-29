@@ -42,6 +42,7 @@ header h1.title{font:600 23px system-ui;letter-spacing:-.6px;margin:0;color:whit
 #play-pause-button i:first-child{margin-left:3px;clip-path:polygon(0 0,100% 50%,0 100%)}
 #play-pause-button i:nth-child(2){background:linear-gradient(to right,white 33%,transparent 33% 67%,white 67%)}
 #next-step-button i{font-size:18px;letter-spacing:-2px}
+#guide label{font-weight:600;color:#163650}#guide select{background:white;color:#10616c;border:1px solid #bcced9;border-radius:6px;padding:6px 12px;margin:0 14px 0 4px;font:600 14px system-ui}#method{font-size:13px}
 </style>
 <script src="lib.js"></script></head><body>
 <header><div class="l--page bar"><span class="brand">WANG ML LAB</span><h1 class="title">Neural Network Playground</h1>
@@ -136,7 +137,10 @@ header h1.title{font:600 23px system-ui;letter-spacing:-.6px;margin:0;color:whit
   </div>
 
 
-<div class="l--page" id="guide"><strong>Try it</strong> &nbsp; Press Play to train. Hover over a neuron to inspect its output, or click a connection to edit its weight.</div>
+<div class="l--page" id="guide"><div class="ui-optimizer">
+<label>Optimizer <select id="optimizer"><option value="sgd">SGD</option><option value="momentum">Momentum</option><option value="rmsprop">RMSProp</option><option value="adagrad">AdaGrad</option><option value="adam">Adam</option><option value="adamw">AdamW</option></select></label>
+<label hidden>Weight decay <select id="weightDecay"><option>0</option><option>0.0001</option><option>0.001</option><option>0.01</option><option>0.05</option><option>0.1</option><option>0.5</option><option>1</option></select></label>
+<span id="method"></span></div></div>
   <!-- Main Part -->
   <div id="main-part" class="l--page">
 
@@ -308,6 +312,7 @@ header h1.title{font:600 23px system-ui;letter-spacing:-.6px;margin:0;color:whit
   </div>
 
 <article id="article-text"><div class="l--body">
+<p><b>Compare optimizers</b> &nbsp; Changing optimizer or weight decay restarts training with the same initial weights and data. The regularization menu adds an L1 or L2 gradient penalty. Choose None to isolate AdamW’s decoupled decay.</p>
 <p><b>Reading the network</b> &nbsp; Blue represents positive values and orange represents negative values. Thicker connections have larger absolute weights. Each small square shows how one neuron responds across the input space.</p>
 <p><b>Experiment</b> &nbsp; Compare the two circle examples. Can a network with no hidden layers separate the classes once you add squared inputs? Watch the test loss as you train.</p>
 <p><b>Share</b> &nbsp; Copy setup link saves the settings and data seed. Training starts again at epoch zero.</p>
@@ -331,4 +336,4 @@ document.querySelector('#copy').onclick=async function(){
  try{await navigator.clipboard.writeText(location.href);this.textContent='Link copied';setTimeout(()=>this.textContent='Copy setup link',1700)}
  catch{prompt('Copy setup link',location.href)}
 }
-</script><script src="bundle.js"></script></body></html>
+</script><script src="bundle.js?v=opt1"></script></body></html>
