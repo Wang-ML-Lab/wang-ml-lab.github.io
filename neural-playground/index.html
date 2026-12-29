@@ -43,6 +43,22 @@ header h1.title{font:600 23px system-ui;letter-spacing:-.6px;margin:0;color:whit
 #play-pause-button i:nth-child(2){background:linear-gradient(to right,white 33%,transparent 33% 67%,white 67%)}
 #next-step-button i{font-size:18px;letter-spacing:-2px}
 #guide label{font-weight:600;color:#163650}#guide select{background:white;color:#10616c;border:1px solid #bcced9;border-radius:6px;padding:6px 12px;margin:0 14px 0 4px;font:600 14px system-ui}#method{font-size:13px}
+#guide [hidden]{display:none!important}
+#guide .compareToggle{margin-right:22px}
+#guide input{accent-color:#116976;vertical-align:middle;margin:0 5px 2px 0}
+#guide label{cursor:pointer}
+#comparePanel{background:white;border:1px solid #d6e1ec;border-radius:12px;padding:13px 18px;margin-top:10px}
+#choices,.plotHead,.plotBody{display:flex;align-items:center;gap:18px}
+#choices{gap:9px;margin-bottom:12px}
+#choices label{padding:5px 11px;border:1px solid #dde4ee;border-radius:7px;font-size:13px}
+#choices label:has(:checked){background:#f6f9fe;border-color:currentColor}
+.plotHead{font-size:13px}
+#chartEpoch{margin-left:auto;font-variant-numeric:tabular-nums}
+#curves{width:calc(100% - 302px);height:222px;cursor:crosshair}
+#comparePanel table{width:284px;font:13px system-ui;font-variant-numeric:tabular-nums;border-collapse:collapse}
+#comparePanel td,#comparePanel th{text-align:right;padding:6px 3px;border-bottom:1px solid #eef2f6}
+#comparePanel td:first-child,#comparePanel th:first-child{text-align:left;font-weight:600}
+#compareNote{font-size:12px;color:#506379}
 </style>
 <script src="lib.js"></script></head><body>
 <header><div class="l--page bar"><span class="brand">WANG ML LAB</span><h1 class="title">Neural Network Playground</h1>
@@ -138,9 +154,13 @@ header h1.title{font:600 23px system-ui;letter-spacing:-.6px;margin:0;color:whit
 
 
 <div class="l--page" id="guide"><div class="ui-optimizer">
-<label>Optimizer <select id="optimizer"><option value="sgd">SGD</option><option value="momentum">Momentum</option><option value="rmsprop">RMSProp</option><option value="adagrad">AdaGrad</option><option value="adam">Adam</option><option value="adamw">AdamW</option></select></label>
+<label class="compareToggle"><input type="checkbox" id="compare"> Compare optimizers</label><label>Optimizer <select id="optimizer"><option value="sgd">SGD</option><option value="momentum">Momentum</option><option value="rmsprop">RMSProp</option><option value="adagrad">AdaGrad</option><option value="adam">Adam</option><option value="adamw">AdamW</option></select></label>
 <label hidden>Weight decay <select id="weightDecay"><option>0</option><option>0.0001</option><option>0.001</option><option>0.01</option><option>0.05</option><option>0.1</option><option>0.5</option><option>1</option></select></label>
-<span id="method"></span></div></div>
+<span id="method"></span><div id="comparePanel" hidden>
+<div id="choices"></div>
+<div class="plotHead"><strong>Loss by epoch</strong><label><input id="trainLine" type="checkbox" checked> ━ Train</label><label><input id="testLine" type="checkbox" checked> ┄ Test</label><label><input type="checkbox" id="logLoss"> Log scale</label><span id="chartEpoch"></span></div>
+<div class="plotBody"><canvas id="curves" aria-label="Training and test loss by epoch"></canvas><table><thead><tr><th>Optimizer</th><th>Train</th><th>Test</th></tr></thead><tbody id="scores"></tbody></table></div>
+<div id="compareNote"></div></div></div></div>
   <!-- Main Part -->
   <div id="main-part" class="l--page">
 
@@ -336,4 +356,5 @@ document.querySelector('#copy').onclick=async function(){
  try{await navigator.clipboard.writeText(location.href);this.textContent='Link copied';setTimeout(()=>this.textContent='Copy setup link',1700)}
  catch{prompt('Copy setup link',location.href)}
 }
-</script><script src="bundle.js?v=opt1"></script></body></html>
+</script><script src="bundle.js?v=compare1"></script></body></html>
+
