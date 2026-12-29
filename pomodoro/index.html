@@ -1,4 +1,4 @@
-<!doctype html><html lang=en><meta charset=utf-8><meta name=viewport content="width=device-width, initial-scale=1,viewport-fit=cover"><meta name="theme-color" id="phaseColor" content="#F6EBD8"><meta name="yike-version" content="v22"><title>一刻番茄</title><link rel=manifest href=app.webmanifest><link rel=apple-touch-icon href=icon.png><link rel=icon href=tomato.svg>
+<!doctype html><html lang=en><meta charset=utf-8><meta name=viewport content="width=device-width, initial-scale=1,viewport-fit=cover"><meta name="theme-color" id="phaseColor" content="#F6EBD8"><meta name="yike-version" content="v25"><title>一刻番茄</title><link rel=manifest href=app.webmanifest><link rel=apple-touch-icon href=icon.png><link rel=icon href=tomato.svg>
 <style>
 *{box-sizing:border-box}body{margin:auto;padding:calc(18px + env(safe-area-inset-top)) 16px 45px;max-width:950px;background:#f7f7ef;color:#193f36;font:15px -apple-system,BlinkMacSystemFont,"PingFang SC",sans-serif}header,.row,nav{display:flex;align-items:center;justify-content:space-between;gap:8px}header{margin:0 2px 18px;font-size:21px;font-weight:750}img{vertical-align:middle;width:36px}button,input,select{color:inherit;font:inherit;border:0;border-radius:15px;padding:12px;background:#eff3ed;min-width:0;cursor:pointer}button:active{transform:scale(.97)}header button{background:white;font-size:14px}section,dialog{background:white;border:1px solid #eceee5;border-radius:26px;padding:22px;box-shadow:0 6px 24px #244e3310}main{display:grid;gap:16px;grid-template-columns:1fr 1fr}section:first-child{text-align:center}nav{background:#f3f5f1;padding:4px;border-radius:18px}nav button{flex:1;background:none;padding:9px 0;font-size:14px}.on{background:#205746;color:white}#statusText,small,.endpoint{color:#63796f;font-size:13px}
 #ring{display:block;appearance:none;-webkit-appearance:none;padding:0;background:transparent;border-radius:50%;touch-action:manipulation;line-height:0;--accent:#f45c45;--light:#ffb19b;width:min(100%,clamp(284px,45vh,344px));margin:18px auto 10px}
@@ -225,7 +225,9 @@ nav .on{background:var(--selected)}
 #statusText{margin:0;font-weight:600}
 [data-phase=focus] #clock,[data-phase=focus] header>span{color:white;text-shadow:0 1px 3px #143b6933}
 [data-phase=focus] #seriesNote strong{color:#0b2343}
-[data-phase=focus] #go{background:#153d71}
+[data-phase=focus] nav .on,
+[data-phase=focus] #go{background:#85A9DA;color:var(--ink)}
+[data-phase=focus] nav .on{font-weight:600}
 [data-phase=rest] #go{background:#1a604b}
 [data-phase=focus] .endpoint:first-child span:before{outline:1px solid #fff9}
 @media(max-width:700px){
@@ -351,6 +353,10 @@ html[lang=en] #trial button{font-size:13px}
  html[lang=en] #trial button{font-size:12px}
  html[lang=en] #todayBadge span{font-size:10px}
 }
+#choices button{max-width:100%;overflow-wrap:anywhere}
+#choices .customMinutes{display:inline-block;margin-inline-start:6px;font-size:12px;line-height:1.25;font-weight:500;white-space:nowrap;color:#45695c}
+#choices .on .customMinutes{color:#e0f3ea}
+#minutesLabel{display:block}
 </style>
 <header><span><img src=tomato.svg> 一刻番茄</span><button id="wakeButton"><svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1.5 1.5m11 11L19 19M5 19l1.5-1.5m11-11L19 5"/></svg><span id="wakeLabel">申请中</span></button><button onclick="backup.showModal()">设置与备份</button><div id="todayBadge" role="status" aria-atomic="true" title="今日累计番茄数"><span>今日</span><b id="todayCount">0</b></div></header>
 <main><section><nav aria-label="计时模式">
@@ -415,7 +421,7 @@ html[lang=en] #trial button{font-size:13px}
 <div id="dayList"><hr><h2 id="listTitle">每日明细</h2><div id=log></div></div>
 </div></section></main>
 <dialog id="editTime"><form id="timeForm"><div class="row"><h2>补充时间</h2><button type="button" onclick="$('editTime').close()">关闭</button></div><p id="timeSubject"></p><label>结束时间<input type="time" required id="editFinish"></label><button type="submit" class="primary">保存时间</button></form></dialog>
-<dialog id=picker aria-labelledby="titleText"><div class=row><h2 id=titleText></h2><button onclick="startOrder()">排序</button><button onclick="picker.close()">关闭</button></div><p id="switchTip" hidden></p><div id=choices></div><button id="pickerHistory" onclick="openHistory(selected)"></button><input id=newName aria-label="番茄名字" maxlength=40 enterkeyhint="done" autocomplete="off" placeholder="＋ 输入新任务名" oninput="highlight()"><label id="minutesLabel">时长（分钟）<input type=number min=1 max=180 id=minutes inputmode=numeric></label><label id=dayLabel>完成日期<input id=when type=date></label><label id="finishField">结束时间（可选）<input type="time" id="manualFinish"></label><button class=primary id=saveBtn onclick="applyChoice()"></button></dialog>
+<dialog id=picker aria-labelledby="titleText"><div class=row><h2 id=titleText></h2><button onclick="startOrder()">排序</button><button onclick="picker.close()">关闭</button></div><p id="switchTip" hidden></p><div id=choices></div><button id="pickerHistory" onclick="openHistory(selected)"></button><input id=newName aria-label="番茄名字" maxlength=40 enterkeyhint="done" autocomplete="off" placeholder="＋ 输入新任务名" oninput="highlight()"><label id="minutesLabel"><span id="durationTitle">时长（分钟）</span><input type=number min=1 max=180 id=minutes inputmode=numeric></label><label id=dayLabel>完成日期<input id=when type=date></label><label id="finishField">结束时间（可选）<input type="time" id="manualFinish"></label><button class=primary id=saveBtn onclick="applyChoice()"></button></dialog>
 <dialog id="orderPanel" aria-labelledby="orderTitle">
   <div class="row"><h2 id="orderTitle">调整名字顺序</h2><button onclick="$('orderPanel').close()">取消</button></div>
   <p>拖动左侧横线，或用箭头移动。常用的名字可以直接置顶。</p>
@@ -432,7 +438,7 @@ html[lang=en] #trial button{font-size:13px}
   <div id="historyBody"></div>
   <p id="historyTip">绿色表示有记录，日期下方是番茄数。点日期查看时段。</p>
 </dialog>
-<dialog id=backup><div class=row><h2>设置与备份 <small>v22</small></h2><button onclick="backup.close()">关闭</button></div><hr>
+<dialog id=backup><div class=row><h2>设置与备份 <small>v25</small></h2><button onclick="backup.close()">关闭</button></div><hr>
 <div class="row" id="languageRow"><b>语言</b><div id="langSwitch" role="group" aria-label="语言选择">
 <button type="button" data-lang="en" lang="en" onclick="switchLanguage('en')">English</button>
 <button type="button" data-lang="zh" lang="zh-CN" onclick="switchLanguage('zh')">中文</button></div></div>
@@ -576,7 +582,7 @@ const enText={
  "正在缓存新版…": "Downloading update…",
  "此环境不支持离线缓存，请在 HTTPS 下打开。": "Offline access is unavailable. Open this app over HTTPS.",
  "每 ": "Every ",
- "每 25 分钟记 1 个，直到手动结束": "One session every 25 min until you stop",
+ "每 {min} 分钟记 1 个，直到手动结束": "One session every {min} min until you stop",
  "每日专注": "Daily focus",
  "每日明细": "Daily totals",
  "每日番茄数": "Daily count",
@@ -644,7 +650,7 @@ const enText={
  "近一年": "365 days",
  "近一月": "30 days",
  "这段时间没有「": "No sessions for “",
- "连续 2 × 25 分钟，之后休息 10 分钟": "2 × 25 min, then a 10 min break",
+ "连续 2 × {min} 分钟，之后休息 10 分钟": "2 × {min} min, then a 10 min break",
  "选择下个番茄名字": "Next task",
  "选择日期": "Select date",
  "选择番茄名字": "Choose task",
@@ -747,7 +753,30 @@ function taskMatches(name,query){
   return name.toLowerCase().includes(needle) ||
     (state.starterSet===1 && !!starterTasks.get(name)?.includes(needle))
 }
-let state=JSON.parse(localStorage.getItem(key))||{starterSet:1,names:[...starterKeys],records:[],name:starterKeys[0],duration:25,mode:0,end:0,left:0},selected,manual,audioCtx,last=day()
+// Use the stored task name, never its translated label or position in the list.
+const DEFAULT_MINUTES=25
+function validMinutes(n){return Number.isInteger(n)&&n>=1&&n<=180}
+function taskMinutes(name){
+  const n=Object.hasOwn(state.taskMinutes,name)?state.taskMinutes[name]:undefined
+  return validMinutes(n)?n:DEFAULT_MINUTES
+}
+function setTaskMinutes(name,n){
+  if(n===DEFAULT_MINUTES)delete state.taskMinutes[name]
+  else state.taskMinutes={...state.taskMinutes,[name]:n}
+}
+function readTimer(raw){
+  const data=JSON.parse(raw)
+  if(!data)return null
+  if(!data.taskMinutes){
+    // v23 had one duration. Retain it only for the selected task.
+    const n=validMinutes(data.duration)?data.duration:DEFAULT_MINUTES
+    data.taskMinutes=n===DEFAULT_MINUTES?{}:{[data.name]:n}
+    if(!data.mode&&(data.end||data.left))data.roundMin??=(data.series??1)===1?n:DEFAULT_MINUTES
+    delete data.duration
+  }
+  return data
+}
+let state=readTimer(localStorage.getItem(key))||{starterSet:1,names:[...starterKeys],records:[],name:starterKeys[0],taskMinutes:{},mode:0,end:0,left:0},selected,manual,audioCtx,last=day()
 function save(){try{localStorage.setItem(key,JSON.stringify(state))}catch{alert(L('本地保存失败，请导出备份。'))}}
 // Work with local calendar dates. UTC day indices avoid DST offset changes.
 const scopes=['day','week','month','custom']
@@ -1079,6 +1108,10 @@ function renderChoices(){
   for(const n of state.names){
     const b=element('button',taskLabelFor(n))
     b.dataset.name=n
+    const length=taskMinutes(n)
+    if(length!==DEFAULT_MINUTES){
+      b.append(element('span',length+L(' 分钟'),'customMinutes'))
+    }
     b.onclick=()=>{selected=n;newName.value='';if(switching)applyChoice();else highlight()}
     choices.append(b)
   }
@@ -1086,6 +1119,19 @@ function renderChoices(){
 }
 function highlight(){
   const query=newName.value.trim()
+  const target=resolveTask(query)||selected
+  const existing=state.names.includes(target)
+  // Keep the same draft while a new name is being typed, including IME composition.
+  const source=existing?target:null
+  if(durationTarget!==source){
+    minutes.value=existing?taskMinutes(target):DEFAULT_MINUTES
+    durationTarget=source
+  }
+  editDuration=!manual&&(!switching||!existing)
+  $('minutesLabel').hidden=!(manual||editDuration)
+  $('durationTitle').textContent=manual?L('时长（分钟）'):switching?
+    (english?'Default minutes from next session':'默认时长（分钟，下轮生效）'):
+    (english?'Default duration (minutes)':'默认时长（分钟）')
   for(const b of choices.children){
     b.hidden=switching&&!!query&&!taskMatches(b.dataset.name,query)
     const active=!newName.value.trim()&&b.dataset.name===selected
@@ -1270,7 +1316,7 @@ function drawHistory(span=historySpan){
   }
   body.scrollTop=0
 }
-let switching=false,editDuration=false
+let switching=false,editDuration=false,durationTarget
 function pickerContext(){
   if(!switching)return
   const next=!!state.mode||!active()
@@ -1283,7 +1329,7 @@ function choose(m){
   settle(Date.now())
   manual=m
   switching=!m&&!!(active()||state.mode)
-  editDuration=!m&&!switching&&series()===1
+  durationTarget=undefined
   picker.classList.toggle('switching',switching)
   $('switchTip').hidden=!switching
   $('finishField').hidden=!m
@@ -1291,8 +1337,6 @@ function choose(m){
   selected=state.name
   newName.value=''
   newName.placeholder=switching?L('搜索或输入新名字'):L('＋ 输入新任务名')
-  minutes.value=m?state.duration:focusMinutes()
-  $('minutesLabel').hidden=!(m||editDuration)
   when.max=day()
   const [firstDay,finalDay]=periodFor(scope,date.value)
   when.value=scope==='day'?date.value:finalDay&&firstDay<=finalDay&&finalDay<day()?finalDay:day()
@@ -1316,17 +1360,18 @@ function applyChoice(){
   settle(Date.now())
   const name=resolveTask(newName.value.trim())||selected,min=+minutes.value
   if(!name)return
-  if((manual||editDuration)&&(!Number.isInteger(min)||min<1||min>180)||
+  if((manual||editDuration)&&!validMinutes(min)||
     manual&&(!when.value||when.value>day()))return alert(L('请选择有效日期和 1–180 分钟的整数时长'))
-  if(!state.names.includes(name)){state.names.push(name);if(state.colorNames)state.colorNames.push(name)}
+  const isNew=!state.names.includes(name)
+  if(isNew){state.names.push(name);if(state.colorNames)state.colorNames.push(name)}
   if(manual){
     const entry={name,min,day:when.value,manual:true},time=$('manualFinish').value
     if(validClock(time))Object.assign(entry,{time,fromMinute:toMinutes(time)-min})
     state.records.push(entry);date.value=when.value
     if(scope==='custom'&&(when.value<$('rangeStart').value||when.value>$('rangeEnd').value))scope='day'
   }else{
+    if(editDuration&&(!switching||isNew))setTaskMinutes(name,min)
     state.name=name
-    if(editDuration&&!active()&&!state.mode&&series()===1)state.duration=min
   }
   save();picker.close()
   if(manual)stats()
@@ -1334,7 +1379,7 @@ function applyChoice(){
 }
 // Existing installations have no series field. 0 means no round limit.
 function series(){return state.series??1}
-function focusMinutes(){return series()===1?state.duration:25}
+function focusMinutes(){return taskMinutes(state.name)}
 function completed(){return state.done||0}
 // The running clock has its own length. A new plan only changes the stopping boundary.
 function currentMinutes(){return state.roundMin??focusMinutes()}
@@ -1651,7 +1696,7 @@ function tick(){
       const position=limit===2?(3-(stopAt()-completed()))+' / 2':round
       note=L('<strong>第 ')+position+L(' 个</strong> · 已完成 ')+completed()+L(' 个')
     }else{
-      note=limit===2?L('连续 2 × 25 分钟，之后休息 10 分钟'):L('每 25 分钟记 1 个，直到手动结束')
+      note=(limit===2?L('连续 2 × {min} 分钟，之后休息 10 分钟'):L('每 {min} 分钟记 1 个，直到手动结束')).replace('{min}',focusMinutes())
     }
   }else if(!state.mode&&active()&&completed()){
     note=L('<strong>本轮后结束</strong> · 已完成 ')+completed()+L(' 个')
@@ -1660,15 +1705,19 @@ function tick(){
   }
   if($('seriesNote').innerHTML!==note)$('seriesNote').innerHTML=note
 }
-function exportData(){settle(Date.now());let a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify({names:state.names,records:state.records,starterSet:state.starterSet})],{type:'application/json'}));a.download=L('番茄-')+day()+'.json';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),60000)}
+function exportData(){settle(Date.now());let a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify({names:state.names,records:state.records,starterSet:state.starterSet,taskMinutes:Object.keys(state.taskMinutes).length?state.taskMinutes:undefined})],{type:'application/json'}));a.download=L('番茄-')+day()+'.json';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),60000)}
 async function restore(input){try{let v=JSON.parse(await input.files[0].text());if(!Array.isArray(v.names)||!v.names.length||!v.names.every(n=>typeof n==='string'&&n.trim())||!Array.isArray(v.records)||!v.records.every(r=>v.names.includes(r.name)&&Number.isInteger(r.min)&&r.min>0&&r.min<=180&&/^\d{4}-\d\d-\d\d$/.test(r.day)&&(!r.time||typeof r.time==='string')))throw Error()
-if(confirm(L('用备份中的 ')+v.records.length+L(' 条记录覆盖当前数据并重置计时？'))){clearTimer();Object.assign(state,{starterSet:v.starterSet===1 && starterKeys.every(k=>v.names.includes(k)&&!v.names.includes(starterTasks.get(k)))?1:undefined,names:v.names,colorNames:undefined,name:v.names[0],records:v.records,series:1,done:0,start:0,end:0,left:0,mode:0});save();location.reload()}}catch{alert(L('无法读取备份'))}input.value=''}
-window.onstorage=e=>{if(e.key===key&&e.newValue){state=JSON.parse(e.newValue);stats();tick()}}
+const lengths=v.taskMinutes??{}
+if(typeof lengths!=='object'||Array.isArray(lengths))throw Error()
+const namesInBackup=new Set(v.names)
+for(const [name,min] of Object.entries(lengths))if(!namesInBackup.has(name)||!validMinutes(min))throw Error()
+if(confirm(L('用备份中的 ')+v.records.length+L(' 条记录覆盖当前数据并重置计时？'))){clearTimer();Object.assign(state,{starterSet:v.starterSet===1 && starterKeys.every(k=>v.names.includes(k)&&!v.names.includes(starterTasks.get(k)))?1:undefined,names:v.names,taskMinutes:lengths,colorNames:undefined,name:v.names[0],records:v.records,series:1,done:0,start:0,end:0,left:0,mode:0});save();location.reload()}}catch{alert(L('无法读取备份'))}input.value=''}
+window.onstorage=e=>{if(e.key===key&&e.newValue){state=readTimer(e.newValue);stats();tick()}}
 stats();tick();setInterval(tick,500)
 function resumePage(){
   if(document.hidden)return
   const latest=localStorage.getItem(key)
-  if(latest){state=JSON.parse(latest);stats()}
+  if(latest){state=readTimer(latest);stats()}
   tick()
 }
 document.onvisibilitychange=resumePage
@@ -1754,12 +1803,49 @@ function releaseScreen(){
   held=null
   if(old&&!old.released)old.release().catch(()=>{})
 }
+// One bounded retry window per foreground session or loss of a stable lock.
+// Keep the user's preference independent from a temporary system refusal.
+let wakeRetryTimer=0,wakeRetryIndex=0,wakeRetryStart=null,firstWakeTap=true
+const wakeOffsets=[1000,3000,5000]
+function cancelWakeTimer(){
+  clearTimeout(wakeRetryTimer)
+  wakeRetryTimer=0
+}
+function resetWakeRetries(){
+  cancelWakeTimer()
+  wakeRetryIndex=0
+  wakeRetryStart=null
+  firstWakeTap=true
+}
+function retryWakeLater(){
+  if(!canWake() || wakeRetryTimer || wakeRetryIndex>=wakeOffsets.length)return
+  const now=performance.now()
+  if(wakeRetryStart===null)wakeRetryStart=now
+  const delay=Math.max(0,wakeRetryStart+wakeOffsets[wakeRetryIndex]-now)
+  wakeRetryTimer=setTimeout(()=>{
+    wakeRetryTimer=0
+    if(!canWake() || (held&&!held.released))return
+    // Skip missed deadlines rather than firing multiple requests at once.
+    wakeRetryIndex++
+    while(wakeRetryIndex<wakeOffsets.length && performance.now()-wakeRetryStart>=wakeOffsets[wakeRetryIndex])wakeRetryIndex++
+    if(!pending)syncScreen()
+  },delay)
+}
+function wakeOnInteraction(e){
+  if(!e.isTrusted || wakeButton.contains(e.target) || !supported || !canWake() ||
+     pending || (held&&!held.released))return
+  const timerControl=e.target.closest?.('#go,#ring')
+  if(!firstWakeTap && !timerControl)return
+  firstWakeTap=false
+  syncScreen()
+}
 async function syncScreen(){
   if(!supported){
     showWake(L('不支持常亮'),L('点按查看说明'))
     return
   }
   if(!canWake()){
+    resetWakeRetries()
     releaseScreen()
     showWake(wantWake?L('等待常亮'):L('开启常亮'),wantWake?L('回到页面后自动申请'):L('点按保持屏幕常亮'))
     return
@@ -1771,20 +1857,32 @@ async function syncScreen(){
     const lock=await navigator.wakeLock.request('screen')
     if(!canWake()){await lock.release();return}
     if(lock.released)throw Error('released')
+    cancelWakeTimer()
+    const acquiredAt=performance.now()
     held=lock
     lock.addEventListener('release',()=>{
       if(held!==lock)return
       held=null
-      if(canWake())showWake(L('重试常亮'),L('系统已停止常亮，点按重试'))
+      if(canWake()){
+        // A lock revoked immediately must not restart the retry loop forever.
+        if(performance.now()-acquiredAt>=5000)resetWakeRetries()
+        else firstWakeTap=true
+        showWake(L('重试常亮'),L('系统已停止常亮，点按重试'))
+        retryWakeLater()
+      }
     },{once:true})
     showWake(L('已常亮'),L('点按关闭常亮'),true)
   }catch{
-    if(canWake())showWake(L('重试常亮'),L('系统未允许常亮，点按重试'))
+    if(canWake()){
+      showWake(L('重试常亮'),L('系统未允许常亮，点按重试'))
+      retryWakeLater()
+    }
   }finally{pending=false}
 }
 wakeButton.onclick=async()=>{
   if(!supported)return alert(L('当前浏览器不支持屏幕常亮。请用新版 Safari 打开。如果从 iPhone 主屏幕启动，请使用 iOS 18.4 或更新版本。'))
   if(pending)return
+  resetWakeRetries()
   wantWake=!(held&&!held.released)
   try{localStorage.setItem(wakeKey,wantWake?'on':'off')}catch{}
   await syncScreen()
@@ -1797,7 +1895,9 @@ window.addEventListener('focus',syncScreen)
 window.addEventListener('storage',e=>{
   if(e.key===wakeKey){wantWake=e.newValue!=='off';syncScreen()}
 })
-for(const id of ['go','ring'])$(id).addEventListener('click',()=>{if(canWake())syncScreen()})
+// Click is dispatched during a tap's user activation. Ignore the wake button
+// itself so a successful retry cannot turn itself off in its own click handler.
+document.addEventListener('click',wakeOnInteraction,true)
 syncScreen()
 // Only a user's tap activates the iOS switch. Never synthesize clicks for timers.
 ;(()=>{
