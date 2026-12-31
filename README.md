@@ -1,31 +1,27 @@
-# Wang ML Lab Web Apps
+# Wang ML Lab | Education and Research Resources
 
-Explore machine learning papers, experiment with neural networks, or try the interactive demo from our SAE++ paper. We also host Yike, a timer for tracking focused work.
+Wang ML Lab maintains this collection of interactive tools for education and research in machine learning. The tools support classroom instruction, independent study, literature review, and the exploration of research findings.
 
-## Research and teaching
+## [SAE++ Visual Concept Explorer](https://wang-ml-lab.github.io/sae-plus-plus/)
 
-### [ML Paper Map](https://wang-ml-lab.github.io/paper-map/)
-
-Each dot represents a paper from NeurIPS, ICML, or ICLR. Search for a paper, then zoom in to find related work nearby. Filter by conference, year, or research area and select a dot to see the paper’s details.
-
-### [Neural Network Playground](https://wang-ml-lab.github.io/neural-playground/)
-
-Train a neural network in your browser and watch its predictions change. Try the spiral classification task, then compare SGD, Momentum, RMSProp, AdaGrad, Adam, and AdamW on the same data with the same initial weights. The loss curves show how each optimizer performs on both training and test data.
-
-### [SAE++ Visual Concept Explorer](https://wang-ml-lab.github.io/sae-plus-plus/)
-
-Explore how cascaded sparse autoencoders organize visual concepts at different levels of detail in multimodal LLMs. Switch to **Steering** to compare image captions before and after steering a concept in examples from our NeurIPS 2026 paper.
+This interactive companion to our NeurIPS 2026 paper illustrates how cascaded sparse autoencoders capture visual concepts at different levels of detail in multimodal language models. Examples from the paper show how steering individual concepts changes the captions generated for the same image.
 
 [SAE++ research code](https://github.com/Wang-ML-Lab/sae-plus-plus)
 
-## Productivity
+## [ML Paper Map](https://wang-ml-lab.github.io/paper-map/)
 
-### [Yike Pomodoro](https://wang-ml-lab.github.io/pomodoro/)
+ML Paper Map supports literature reviews by mapping papers from NeurIPS, ICML, and ICLR according to topical similarity. Researchers and students can locate a paper, explore related work, and filter the map by conference, publication year, or research area.
 
-Choose a task and start a focus session or a stopwatch. Review your day on a timeline, compare weekly totals, or open a task’s calendar to see when you worked on it. Yike works offline after the first visit and requires no account.
+## [Neural Network Playground](https://wang-ml-lab.github.io/neural-playground/)
 
-[Install Yike on your iPhone](./pomodoro/README.md#add-yike-to-your-iphone-home-screen)
+Neural Network Playground provides interactive experiments for classroom demonstrations and independent study. Students can vary network architecture and training settings to observe how a model learns. A comparison mode plots training and test losses for six optimizers using the same data and initial weights.
+
+## [Yike Pomodoro](https://wang-ml-lab.github.io/pomodoro/)
+
+Yike helps students and researchers plan and track focused sessions for reading, writing, and coursework. Daily timelines and weekly summaries show how time is distributed across tasks.
+
+[Installation and usage guide](./pomodoro/README.md)
 
 ---
 
-The [site root](https://wang-ml-lab.github.io/) redirects to [Hao Wang’s homepage](https://www.wanghao.in/). Each app has its own direct link above.
+[Hao Wang’s homepage](https://www.wanghao.in/)
